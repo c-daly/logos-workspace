@@ -12,6 +12,13 @@ fi
 NEO4J_IMAGE=${NEO4J_IMAGE:-neo4j:5.11.0}
 BODY_RUN_TIMEOUT_SECONDS=${BODY_RUN_TIMEOUT_SECONDS:-180}
 
+# Validate the deadline tool before acquiring any simulator resources.
+if ! timeout_cmd=$(command -v timeout || command -v gtimeout) ||
+    ! "$timeout_cmd" --kill-after=1s 2s true; then
+    echo "GNU coreutils timeout (or gtimeout) is required" >&2
+    exit 2
+fi
+
 mkdir "$7"
 output=$(realpath "$7")
 snapshot=$(mktemp -d /tmp/logos-body.XXXXXXXX)
@@ -24,10 +31,19 @@ database=$prefix-memory
 cleanup() {
     local status=$?
     trap - EXIT
-    timeout 10s docker logs "$sim" >"$output/simulator.log" 2>&1 || true
-    timeout 10s docker logs "$gateway" >"$output/gateway.log" 2>&1 || true
-    timeout 30s docker rm -fv "$prefix-sophia" "$prefix-restore" "$gateway" "$sim" "$database" >/dev/null 2>&1 || true
-    timeout 10s docker network rm "$prefix-backend" "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
+    "$timeout_cmd" 10s docker logs "$sim" >"$output/simulator.log" 2>&1 || true
+    "$timeout_cmd" 10s docker logs "$gateway" >"$output/gateway.log" 2>&1 || true
+    "$timeout_cmd" 30s docker rm -fv "$prefix-sophia" "$prefix-restore" "$gateway" "$sim" "$database" >/dev/null 2>&1 || true
+    "$timeout_cmd" 10s docker network rm "$prefix-backend" "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
+    local containers networks
+    if ! containers=$("$timeout_cmd" 5s docker ps -a --filter "name=$prefix-" --format '{{.Names}}') ||
+        ! networks=$("$timeout_cmd" 5s docker network ls --filter "name=$prefix-" --format '{{.Name}}') ||
+        [[ -n $containers || -n $networks ]]; then
+        echo "Unable to verify complete cleanup of $prefix" >&2
+        if (( status == 0 )); then
+            status=1
+        fi
+    fi
     rm -rf "$snapshot"
     exit "$status"
 }
@@ -82,14 +98,14 @@ wait_for() {
     done
 }
 gym_state() {
-    timeout 5s docker exec "$sim" curl --connect-timeout 2 --max-time 3 -fsS http://127.0.0.1:18768/api/gym/state
+    "$timeout_cmd" 5s docker exec "$sim" curl --connect-timeout 2 --max-time 3 -fsS http://127.0.0.1:18768/api/gym/state
 }
 gym_stopped() {
     gym_state |
         python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(not (s["ready"] and s["mode"] == "stopped" and not s["running"]))'
 }
 wait_for gym_stopped
-wait_for timeout 8s docker exec "$database" cypher-shell -u neo4j -p "$password" 'RETURN 1'
+wait_for "$timeout_cmd" 8s docker exec "$database" cypher-shell -u neo4j -p "$password" 'RETURN 1'
 
 docker create --name "$gateway" --network "$prefix-backend" \
     -v "$snapshot/talos/src:/qualification/talos-src:ro" \
@@ -115,7 +131,7 @@ run_sophia() {
         --host "$gateway" --neo4j-uri "bolt://$database:7687" \
         --life-id "$prefix" "$@" >/dev/null
     docker network connect "$prefix-storage" "$prefix-$name"
-    timeout --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" docker start -a "$prefix-$name" >"$output/$name.jsonl" 2>&1
+    "$timeout_cmd" --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" docker start -a "$prefix-$name" >"$output/$name.jsonl" 2>&1
     wait_for gym_stopped
     gym_state |
         python3 -c 'import json,sys; s=json.load(sys.stdin); print(json.dumps({k:s[k] for k in ("mode","ready","running","last_sequence")}))' >"$output/$name-stop.json"
