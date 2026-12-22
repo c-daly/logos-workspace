@@ -10,6 +10,7 @@ fi
 : "${TALOS_IMAGE:?Select a Talos runtime image compatible with TALOS_REF}"
 : "${SOPHIA_IMAGE:?Select a Sophia runtime image compatible with SOPHIA_REF}"
 NEO4J_IMAGE=${NEO4J_IMAGE:-neo4j:5.11.0}
+BODY_RUN_TIMEOUT_SECONDS=${BODY_RUN_TIMEOUT_SECONDS:-180}
 
 mkdir "$7"
 output=$(realpath "$7")
@@ -23,10 +24,10 @@ database=$prefix-memory
 cleanup() {
     local status=$?
     trap - EXIT
-    docker logs "$sim" >"$output/simulator.log" 2>&1 || true
-    docker logs "$gateway" >"$output/gateway.log" 2>&1 || true
-    docker rm -fv "$prefix-sophia" "$prefix-restore" "$gateway" "$sim" "$database" >/dev/null 2>&1 || true
-    docker network rm "$prefix-backend" "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
+    timeout 10s docker logs "$sim" >"$output/simulator.log" 2>&1 || true
+    timeout 10s docker logs "$gateway" >"$output/gateway.log" 2>&1 || true
+    timeout 30s docker rm -fv "$prefix-sophia" "$prefix-restore" "$gateway" "$sim" "$database" >/dev/null 2>&1 || true
+    timeout 10s docker network rm "$prefix-backend" "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
     rm -rf "$snapshot"
     exit "$status"
 }
@@ -71,21 +72,24 @@ docker run -d --name "$database" --network "$prefix-storage" \
     -e NEO4J_server_memory_pagecache_size=256m "$NEO4J_IMAGE" >/dev/null
 
 wait_for() {
-    local tries=120
+    local deadline=$((SECONDS + 120))
     until "$@" >/dev/null 2>&1; do
-        if (( --tries == 0 )); then
+        if (( SECONDS >= deadline )); then
             echo "Isolated service failed to become ready" >&2
             return 1
         fi
         sleep 1
     done
 }
+gym_state() {
+    timeout 5s docker exec "$sim" curl --connect-timeout 2 --max-time 3 -fsS http://127.0.0.1:18768/api/gym/state
+}
 gym_stopped() {
-    docker exec "$sim" curl -fsS http://127.0.0.1:18768/api/gym/state |
+    gym_state |
         python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(not (s["ready"] and s["mode"] == "stopped" and not s["running"]))'
 }
 wait_for gym_stopped
-wait_for docker exec "$database" cypher-shell -u neo4j -p "$password" 'RETURN 1'
+wait_for timeout 8s docker exec "$database" cypher-shell -u neo4j -p "$password" 'RETURN 1'
 
 docker create --name "$gateway" --network "$prefix-backend" \
     -v "$snapshot/talos/src:/qualification/talos-src:ro" \
@@ -111,9 +115,9 @@ run_sophia() {
         --host "$gateway" --neo4j-uri "bolt://$database:7687" \
         --life-id "$prefix" "$@" >/dev/null
     docker network connect "$prefix-storage" "$prefix-$name"
-    docker start -a "$prefix-$name" >"$output/$name.jsonl" 2>&1
+    timeout --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" docker start -a "$prefix-$name" >"$output/$name.jsonl" 2>&1
     wait_for gym_stopped
-    docker exec "$sim" curl -fsS http://127.0.0.1:18768/api/gym/state |
+    gym_state |
         python3 -c 'import json,sys; s=json.load(sys.stdin); print(json.dumps({k:s[k] for k in ("mode","ready","running","last_sequence")}))' >"$output/$name-stop.json"
 }
 
