@@ -36,6 +36,12 @@ All six post-action captures were fresh and settled, and the first session stopp
 - Sophia regression tests use actual Cliste admission and recall with controlled body feedback. Contradictory observed effects changed the prediction, unconfirmed settling contributed no effect estimate, further dispatch required recovery, and failed intent admission prevented motion.
 - The existing Neo4j checkpoint query emitted a missing-property notification on the disposable database. The checkpoint and subsequent readback completed. The notification is retained in [sophia.jsonl.stderr](sophia.jsonl.stderr).
 
+### Review retest
+
+After review corrections, a third isolated run used Talos 9002e06 and Sophia a0fbbde. It again met both goals (+0.075804 m and −0.075804 m), with the first experience-based decision at 13.26 s and both outcomes reported at 18.41 s. The restore process recovered all six exact result IDs and closed without movement. [Retest observations](review-retest/sophia.jsonl), [restored predictions](review-retest/restore.jsonl), [versions](review-retest/versions.txt).
+
+The reviewed Talos standalone suite passed 206 tests with 91.61% coverage, including a streaming pause/resume and failed-handshake cleanup regression. All 19 Sophia continuing-memory tests passed when the local execution environment permitted event-loop wakeups; two restricted-environment attempts had stalled at the existing asynchronous lifespan test. The uncertain-outcome test now also forces a body cleanup error and verifies that the outcome is still recalled. An operator control run with `BODY_RUN_TIMEOUT_SECONDS=1` exited with status 124 and left no qualification containers or networks running.
+
 The experiment establishes an end-to-end body/experience/decision path and persistence for the prescribed action-effect task. Exact action-identity recall followed by a fixed numerical decision rule matched direct lookup. The goals, candidate generation, front-range metric and exploration order are prescribed by the task. Learning the semantics of unfamiliar capabilities, transferring to novel states or actions, autonomous goal selection, and physical Skala behavior remain unqualified.
 
 The operator script provides isolated launch, reset by fresh launch, bounded run, stop and teardown. Live pause/resume, reset or takeover during an in-flight movement, and longer-running asynchronous sensing require further qualification before a continuous body loop.
@@ -50,9 +56,9 @@ TALOS_IMAGE=logos20-talos:local \
 SOPHIA_IMAGE=sophia231-qual:cpu \
 scripts/qualify-skala-body-loop.sh \
   /path/to/skala 9fb7960 \
-  /path/to/talos 2f07617 \
-  /path/to/sophia b7fae5c \
+  /path/to/talos 9002e06 \
+  /path/to/sophia a0fbbde \
   /tmp/skala-body-new-run
 ```
 
-The script archives the specified commits into disposable read-only source mounts. It launches only the private simulator, gateway and memory database needed for the experiment, creates a fresh cognitive life, runs the experiment and verifies restored experience in a separate process. Its three internal Docker networks separate the simulator backend, body client and memory database. No host ports, physical devices or shared development graph are required.
+The script archives the specified commits into disposable read-only source mounts. It launches only the private simulator, gateway and memory database needed for the experiment, creates a fresh cognitive life, runs the experiment and verifies restored experience in a separate process. Its three internal Docker networks separate the simulator backend, body client and memory database. Readiness checks have bounded request and service deadlines. Each attached Sophia run has a configurable wall-clock deadline of 180 seconds by default (`BODY_RUN_TIMEOUT_SECONDS`). No host ports, physical devices or shared development graph are required.
