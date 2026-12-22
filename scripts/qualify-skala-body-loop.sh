@@ -7,7 +7,6 @@ if [[ $# != 7 ]]; then
     exit 2
 fi
 : "${SKALA_IMAGE:?Select the Skala ROS 2 simulator image}"
-: "${TALOS_IMAGE:?Select a Talos runtime image compatible with TALOS_REF}"
 : "${SOPHIA_IMAGE:?Select a Sophia runtime image compatible with SOPHIA_REF}"
 NEO4J_IMAGE=${NEO4J_IMAGE:-neo4j:5.11.0}
 BODY_RUN_TIMEOUT_SECONDS=${BODY_RUN_TIMEOUT_SECONDS:-180}
@@ -25,16 +24,14 @@ snapshot=$(mktemp -d /tmp/logos-body.XXXXXXXX)
 prefix=logos-body-${snapshot##*.}
 password=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
 sim=$prefix-sim
-gateway=$prefix-talos
 database=$prefix-memory
 
 cleanup() {
     local status=$?
     trap - EXIT
     "$timeout_cmd" 10s docker logs "$sim" >"$output/simulator.log" 2>&1 || true
-    "$timeout_cmd" 10s docker logs "$gateway" >"$output/gateway.log" 2>&1 || true
-    "$timeout_cmd" 30s docker rm -fv "$prefix-sophia" "$prefix-restore" "$gateway" "$sim" "$database" >/dev/null 2>&1 || true
-    "$timeout_cmd" 10s docker network rm "$prefix-backend" "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
+    "$timeout_cmd" 30s docker rm -fv "$prefix-sophia" "$prefix-restore" "$sim" "$database" >/dev/null 2>&1 || true
+    "$timeout_cmd" 10s docker network rm "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
     local containers networks
     if ! containers=$("$timeout_cmd" 5s docker ps -a --filter "name=$prefix-" --format '{{.Names}}') ||
         ! networks=$("$timeout_cmd" 5s docker network ls --filter "name=$prefix-" --format '{{.Name}}') ||
@@ -57,29 +54,29 @@ talos_ref=$(git -C "$3" rev-parse "$4^{commit}")
 sophia_ref=$(git -C "$5" rev-parse "$6^{commit}")
 {
     printf 'skala %s\ntalos %s\nsophia %s\n' "$skala_ref" "$talos_ref" "$sophia_ref"
-    for runtime_image in "$SKALA_IMAGE" "$TALOS_IMAGE" "$SOPHIA_IMAGE" "$NEO4J_IMAGE"; do
+    for runtime_image in "$SKALA_IMAGE" "$SOPHIA_IMAGE" "$NEO4J_IMAGE"; do
         docker image inspect --format '{{.Id}} {{join .RepoTags ","}}' "$runtime_image"
     done
 } >"$output/versions.txt"
 mkdir "$snapshot/skala" "$snapshot/talos" "$snapshot/sophia"
-git -C "$1" archive "$skala_ref" software/skala_sim | tar -x -C "$snapshot/skala"
+git -C "$1" archive "$skala_ref" software/skala_sim software/skala_body | tar -x -C "$snapshot/skala"
 git -C "$3" archive "$talos_ref" src | tar -x -C "$snapshot/talos"
 git -C "$5" archive "$sophia_ref" src scripts/qualify_body_loop.py | tar -x -C "$snapshot/sophia"
 
-docker network create --internal "$prefix-backend" >/dev/null
 docker network create --internal "$prefix-agent" >/dev/null
 docker network create --internal "$prefix-storage" >/dev/null
 
-docker run -d --name "$sim" --network "$prefix-backend" \
+docker run -d --name "$sim" --network "$prefix-agent" \
     -e ROS_DOMAIN_ID=85 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST \
     -e RMW_IMPLEMENTATION=rmw_fastrtps_cpp \
     -v "$snapshot/skala:/snapshot:ro" "$SKALA_IMAGE" bash -ec '
         mkdir -p /tmp/bodyws/src
-        cp -a /snapshot/software/skala_sim /tmp/bodyws/src/
+        cp -a /snapshot/software/skala_sim /snapshot/software/skala_body /tmp/bodyws/src/
         cd /tmp/bodyws
-        colcon build --packages-select skala_sim --symlink-install
+        colcon build --packages-select skala_body skala_sim --symlink-install
         source install/setup.bash
-        exec ros2 launch skala_sim gym.launch.py rate:=1 scenario:=doorway port:=18768
+        exec ros2 launch skala_sim gym.launch.py rate:=1 scenario:=doorway \
+            port:=18768 operator_bind:=127.0.0.1 body_port:=18821 body_bind:=0.0.0.0
     ' >/dev/null
 docker run -d --name "$database" --network "$prefix-storage" \
     -e "NEO4J_AUTH=neo4j/$password" \
@@ -107,16 +104,16 @@ gym_stopped() {
 wait_for gym_stopped
 wait_for "$timeout_cmd" 8s docker exec "$database" cypher-shell -u neo4j -p "$password" 'RETURN 1'
 
-docker create --name "$gateway" --network "$prefix-backend" \
-    -v "$snapshot/talos/src:/qualification/talos-src:ro" \
-    -v "$snapshot/skala:/snapshot:ro" -e PYTHONPATH=/qualification/talos-src \
-    --entrypoint python "$TALOS_IMAGE" -m talos.embodiment.skala_gateway \
-    --gym "http://$sim:18768" \
-    --parameters /snapshot/software/skala_sim/config/parameters.json \
-    --geometry /snapshot/software/skala_sim/models/skala/geometry.json \
-    --bind 0.0.0.0 >/dev/null
-docker network connect "$prefix-agent" "$gateway"
-docker start "$gateway" >/dev/null
+# Verify the operator service accepts loopback requests only. Accessing the
+# simulator by its body-network address must not reach the privileged gym API.
+"$timeout_cmd" 5s docker exec "$sim" python3 -c '
+import json, socket, sys
+try:
+    with socket.create_connection((sys.argv[1], 18768), timeout=2):
+        raise SystemExit("Operator port is reachable on the body network")
+except OSError:
+    print(json.dumps({"operator_loopback_ready": True, "operator_on_body_network": False}))
+' "$sim" >"$output/operator-isolation.json"
 
 run_sophia() {
     local name=$1
@@ -128,7 +125,7 @@ run_sophia() {
         -e OMP_NUM_THREADS=2 -e MKL_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=2 \
         -e "NEO4J_PASSWORD=$password" --entrypoint python "$SOPHIA_IMAGE" \
         -u /qualification/sophia/scripts/qualify_body_loop.py \
-        --host "$gateway" --neo4j-uri "bolt://$database:7687" \
+        --host "$sim" --neo4j-uri "bolt://$database:7687" \
         --life-id "$prefix" "$@" >/dev/null
     docker network connect "$prefix-storage" "$prefix-$name"
     "$timeout_cmd" --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" docker start -a "$prefix-$name" >"$output/$name.jsonl" 2>&1

@@ -48,19 +48,35 @@ The experiment establishes an end-to-end body/experience/decision path and persi
 
 The operator script provides isolated launch, reset by fresh launch, bounded run, stop and teardown. Live pause/resume, reset or takeover during an in-flight movement, and longer-running asynchronous sensing require further qualification before a continuous body loop.
 
+## Skala-owned interface retest
+
+The body provider was subsequently moved into Skala ([Skala #2](https://github.com/c-daly/skala/pull/2)). The common Skala body server accepts a backend factory, and the simulator adapter invokes its existing guarded gym methods directly inside the simulator process. Talos retains the same `bounded-v1` client and independently documented protocol, so Sophia's experimental policy and experience path required no changes.
+
+The retest used Skala ae966e2, Talos 460c971 and Sophia a0fbbde. Its new body session ran directly against Skala. Four exploratory movements led to the first experience-based decision at 15.46 s and both signed range goals were achieved by 21.40 s (+0.075804 m and −0.075804 m). The matched direct lookup again agreed. All six exact result IDs were recovered from a separate Sophia process and the replacement body session issued zero movements. The operator HTTP service responded on simulator loopback and was inaccessible on the body-network address. [Observations](skala-owned/sophia.jsonl), [restore](skala-owned/restore.jsonl), [operator isolation](skala-owned/operator-isolation.json), [versions](skala-owned/versions.txt).
+
+Additional live controls:
+
+- [Legacy launch](skala-owned/legacy.json) built only `skala_sim` and exercised the original browser gym movement and stop in an open floor. The body endpoint remained disabled.
+- [Open-floor body launch](skala-owned/body.json) exposed the same 36-bin scan and guarded track pulse, refused another operator lease while the body owned motion, and accepted an ordinary browser movement after body release.
+- The Skala standalone suite discovered 107 tests, with 82 passing, 25 skipped and six new body-session tests passing. The independent Talos suite passed 209 tests with 95.45% coverage.
+- The normal Skala launcher retains its existing arguments and accepts an optional body port for local development. The qualification uses the body port on its private network and binds the operator port to simulator loopback.
+
+The Skala-owned server provides a common transport for future physical drive and sensing backends. Hardware availability, actuator limits and the local drive authority are determined by the selected backend. The direct Gazebo retest qualifies the simulator boundary; the physical backend remains to be connected and commissioned.
+
 ## Reproduce
 
-Select compatible local runtime images for each committed source revision. The qualification was run with a Skala ROS Jazzy image, the Talos runtime built with its pinned Foundry 0.7.2 dependency, and Sophia's CPU qualification runtime with Cliste 0.2.0 and Foundry 0.7.5. Image identities and full commit hashes are in [versions.txt](versions.txt). For example, with those local runtime images:
+Select compatible local runtime images and committed source revisions. The current runner uses Skala's ROS Jazzy image and Sophia's CPU qualification runtime with Cliste 0.2.0 and Foundry 0.7.5. The selected Talos client source is mounted into the Sophia qualification process. [Image identities and full commit hashes](skala-owned/versions.txt).
 
 ```bash
 SKALA_IMAGE=skala/ros2-workstation:jazzy-local \
-TALOS_IMAGE=logos20-talos:local \
 SOPHIA_IMAGE=sophia231-qual:cpu \
 scripts/qualify-skala-body-loop.sh \
-  /path/to/skala 9fb7960 \
-  /path/to/talos 9002e06 \
+  /path/to/skala ae966e2 \
+  /path/to/talos 460c971 \
   /path/to/sophia a0fbbde \
   /tmp/skala-body-new-run
 ```
 
-The script archives the specified commits into disposable read-only source mounts. It launches only the private simulator, gateway and memory database needed for the experiment, creates a fresh cognitive life, runs the experiment and verifies restored experience in a separate process. Its three internal Docker networks separate the simulator backend, body client and memory database. Readiness checks have bounded request and service deadlines. Each attached Sophia run has a configurable wall-clock deadline of 180 seconds by default (`BODY_RUN_TIMEOUT_SECONDS`). GNU coreutils `timeout` (or `gtimeout`) is checked before resource creation. No host ports, physical devices or shared development graph are required.
+The script archives the specified commits into disposable read-only source mounts. It launches the private simulator and memory database, creates a fresh cognitive life, runs the experiment and verifies restored experience in a separate process. The simulator and client use one internal body network. Only Sophia joins the internal memory network. The operator API binds to simulator loopback. Readiness checks have bounded request and service deadlines. Each attached Sophia run has a configurable wall-clock deadline of 180 seconds by default (`BODY_RUN_TIMEOUT_SECONDS`). GNU coreutils `timeout` (or `gtimeout`) is checked before resource creation. Host port publishing and shared infrastructure are unnecessary.
+
+The earlier measurements above use the gateway-based runner at [workspace commit f85d018](https://github.com/c-daly/logos-workspace/blob/f85d018ac7e799e0496a9635530f8a6f7495f32d/scripts/qualify-skala-body-loop.sh), with the exact versions and additional Talos runtime image recorded in the original [versions.txt](versions.txt) and [review-retest versions](review-retest/versions.txt).
