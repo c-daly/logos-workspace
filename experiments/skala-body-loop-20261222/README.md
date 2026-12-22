@@ -61,6 +61,12 @@ Additional live controls:
 - The Skala standalone suite discovered 107 tests, with 82 passing, 25 skipped and six new body-session tests passing. The independent Talos suite passed 209 tests with 95.45% coverage.
 - The normal Skala launcher retains its existing arguments and accepts an optional body port for local development. The qualification uses the body port on its private network and binds the operator port to simulator loopback.
 
+### Skala-owned review retest
+
+Review strengthened successful-observation lease renewal, the post-action capture boundary, and the wall-clock deadline for complete incoming requests. The direct qualification at Skala 7afdb87, Talos 31d2ac5 and Sophia a0fbbde again met both signed range goals (+0.082121 m and −0.082121 m) by 19.69 s, and recovered all six observed outcomes across a restart. [Reviewed run](skala-owned/review-retest/sophia.jsonl), [restore](skala-owned/review-retest/restore.jsonl), [exact versions](skala-owned/review-retest/versions.txt).
+
+In a separate open-floor simulation, a client continuously requested 43 fresh observations for 33.62 seconds, beyond the original 30-second gym lease. The body lease remained valid, a subsequent pulse completed with fresh settled feedback, a competing operator lease was rejected, and the existing browser gym worked after body release. [Live lease result](skala-owned/review-retest/lease.json), [repeatable probe](skala-owned/endpoint_smoke.py). Unit controls also verify expiry of a connection that sends only partial requests and rejection of invalid body limits. The final Skala standalone suite discovered 110 tests with 85 passing and 25 skips. Talos passed 210 standalone tests with 95.70% coverage, including its independent high-descriptor streaming regression. A deliberate one-second client deadline using Skala 0856cd0 exited 124 and left no qualification containers or networks.
+
 The Skala-owned server provides a common transport for future physical drive and sensing backends. Hardware availability, actuator limits and the local drive authority are determined by the selected backend. The direct Gazebo retest qualifies the simulator boundary; the physical backend remains to be connected and commissioned.
 
 ## Reproduce
@@ -71,8 +77,8 @@ Select compatible local runtime images and committed source revisions. The curre
 SKALA_IMAGE=skala/ros2-workstation:jazzy-local \
 SOPHIA_IMAGE=sophia231-qual:cpu \
 scripts/qualify-skala-body-loop.sh \
-  /path/to/skala ae966e2 \
-  /path/to/talos 460c971 \
+  /path/to/skala 7afdb87 \
+  /path/to/talos 31d2ac5 \
   /path/to/sophia a0fbbde \
   /tmp/skala-body-new-run
 ```
