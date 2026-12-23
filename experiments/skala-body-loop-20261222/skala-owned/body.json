@@ -1,0 +1,1 @@
+{"mode": "open-body", "scan_bins": 36, "body_action": {"elapsed": 0.30600000000000005, "settled": true, "before": 0.6000000000000001, "after": 1.0}, "operator_conflict_rejected": true, "browser_action_after_release": {"sequence": 1, "settled": true, "elapsed": 0.3059999999999998}, "stop": "stopped"}
