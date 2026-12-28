@@ -1,0 +1,109 @@
+{
+  "test": "Replay of a saved Hermes proposal in a fresh Neo4j graph with the standard type seed and live Milvus. The production type emergence handler was invoked directly with its default thresholds.",
+  "seeded": 16,
+  "ingested": {
+    "name": "jupiter",
+    "type": "entity",
+    "hint": "planet",
+    "outgoing": [
+      [
+        "IS_A",
+        "entity"
+      ],
+      [
+        "LARGEST_IN",
+        "solar system"
+      ]
+    ]
+  },
+  "catalog_after_ingest": [
+    "_reserved_node",
+    "entity",
+    "node",
+    "root"
+  ],
+  "minimum": 3,
+  "variance_threshold": 0.6,
+  "original_members": {
+    "jupiter": "planet",
+    "solar system": "astronomical_system"
+  },
+  "after_normal_pass": {
+    "name": "jupiter",
+    "type": "entity",
+    "hint": "planet",
+    "outgoing": [
+      [
+        "IS_A",
+        "entity"
+      ],
+      [
+        "LARGEST_IN",
+        "solar system"
+      ]
+    ]
+  },
+  "ordinary_naming_calls": 0,
+  "supplied_group_naming_inputs": [
+    {
+      "fixture-4": null,
+      "fixture-3": null,
+      "fixture-2": null
+    },
+    {
+      "fixture-1": null,
+      "fixture-0": null,
+      "solar system": "astronomical_system",
+      "jupiter": "planet"
+    }
+  ],
+  "after_controlled_pass": {
+    "name": "jupiter",
+    "type": "entity",
+    "hint": "planet",
+    "outgoing": [
+      [
+        "IS_A",
+        "planet"
+      ],
+      [
+        "LARGEST_IN",
+        "solar system"
+      ]
+    ]
+  },
+  "new_type": {
+    "name": "planet",
+    "type": "entity",
+    "hint": null,
+    "outgoing": [
+      [
+        "IS_A",
+        "entity"
+      ]
+    ]
+  },
+  "comparison_preserved": true,
+  "existing_type_case": {
+    "name": "mercury",
+    "type": "entity",
+    "hint": "planet",
+    "outgoing": [
+      [
+        "CLOSEST_TO",
+        "sun"
+      ],
+      [
+        "IS_A",
+        "entity"
+      ]
+    ]
+  },
+  "identification": {
+    "original": "openai-atomic-proposals.json",
+    "control": "jupiter-atomic-replay.json, final statement",
+    "batch_note": "The existing-type case is ingested after the controlled pass, with no further maintenance pass."
+  },
+  "supplied_group_naming_inputs_description": "Control only. Five synthetic members provided two deliberately separable groups. Two used Jupiter's vector and three its negative. The Hermes type-cluster HTTP response was supplied: planet under entity for the group containing Jupiter, with solar system excluded, and control under entity for the other group. Sophia ran the clustering, type creation, placement, graph writes and readback. This checks those mechanics and does not test autonomous discovery of planet.",
+  "suite": "183 passed. Sophia ingestion, scheduling, emergence, clustering, naming, placement, type minting, rollup and correction."
+}
