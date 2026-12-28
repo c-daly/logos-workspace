@@ -1,0 +1,52 @@
+{
+  "source": "Hermes live responses replayed through proposal builder using local MiniLM, then frozen at the producer builder boundary",
+  "payloads": [
+    {
+      "text": "Jupiter is the largest planet in the solar system.",
+      "types": {
+        "jupiter": "planet",
+        "solar system": "astronomical_system"
+      },
+      "relations": [
+        "LARGEST_IN"
+      ],
+      "unique_endpoint_pairs": 1,
+      "raw_association_called_before_graph": true,
+      "retained_proposal_before_graph": true,
+      "verified_bindings": 2,
+      "context_generation_read_by_hermes": true,
+      "context_count": 0,
+      "association_decision": "miss"
+    },
+    {
+      "text": "Inez founded and leads Solace.",
+      "types": {
+        "inez": "person",
+        "solace": "organization"
+      },
+      "relations": [
+        "FOUNDED",
+        "LEADS"
+      ],
+      "unique_endpoint_pairs": 1,
+      "raw_association_called_before_graph": true,
+      "retained_proposal_before_graph": true,
+      "verified_bindings": 2,
+      "context_generation_read_by_hermes": true,
+      "context_count": 2,
+      "association_decision": "miss"
+    }
+  ],
+  "graph_relation_snapshot": {
+    "LARGEST_IN": {
+      "edge_count": 1
+    },
+    "FOUNDED": {
+      "edge_count": 1
+    },
+    "LEADS": {
+      "edge_count": 1
+    }
+  },
+  "admissions": 10
+}

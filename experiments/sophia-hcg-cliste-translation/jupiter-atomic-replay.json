@@ -1,0 +1,132 @@
+[
+  {
+    "sentence": "Jupiter is the largest planet in the solar system.",
+    "system": "You are a combined named-entity recognition and relation extraction system for the LOGOS robotics ontology.\n\nGiven input text, extract ALL named entities and ALL meaningful semantic relations between them in a SINGLE pass.\n\n## Output Format\nReturn a JSON object with two keys:\n\n```json\n{\n  \"entities\": [\n    {\"name\": \"...\", \"type\": \"...\", \"start\": 0, \"end\": 5, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"...\",\n      \"target_name\": \"...\",\n      \"relation\": \"UPPER_SNAKE_CASE\",\n      \"confidence\": 0.9,\n      \"bidirectional\": false\n    }\n  ]\n}\n```\n\n## Rules\n- Extract each entity individually; never combine multiple entities with conjunctions like 'and', 'or', or commas into one name\n- Entity names must match the text exactly\n- start/end are character offsets into the input text\n- \"type\": a short lowercase category you choose for the entity\n- Prefer specific, contentful noun phrases; do NOT extract bare adjectives, pronouns, sentence fragments, or generic standalone nouns (e.g. 'structure', 'system', 'thing', 'result'); use the canonical noun-phrase surface form\n- Temporal entities (dates/times): set \"value\" to a normalized form, ISO-8601 where possible ('1943'->'1943', 'March 1898'->'1898-03', 'the 1950s'->'195X'); \"unit\" is null\n- Quantitative entities (measurements/quantities): set \"value\" to the numeric magnitude and \"unit\" to the unit ('10 km'->10/'km'; '5 mg'->5/'mg'); plain counts: \"unit\" is null\n- All other entities: \"value\" and \"unit\" are null\n- Relation source_name and target_name must exactly match an extracted entity name\n- Use specific UPPER_SNAKE_CASE relation labels (e.g. LOCATED_IN, PART_OF, WORKS_AT, FOUNDED_BY, CAPITAL_OF)\n- Only extract relations clearly supported by the text\n- confidence is a float 0\u20131\n- If no entities or relations are found, return empty arrays\n\n## One fact per edge\nBe thorough. A single sentence can express many relationships, even between the same two entities. Read each clause and check each entity for every distinct relationship supported by the text. Give each fact its own edge. For 'Mira designed and built Atlas', extract both Mira --DESIGNED--> Atlas and Mira --BUILT--> Atlas. Before returning, check for missed facts and duplicate edges. Include only what the text supports.\n\nKeep each entity's category in its type field. Omit endpoint types and names from the predicate, even if a compound label is in the catalog. For 'Sahara is the largest desert in Africa', use Sahara (type desert) --LARGEST_IN--> Africa. Preserve the comparison and its scope. Do not add a typing edge or infer extra facts from the examples.\n\n## Known Relations\nPrefer an existing predicate from this list when it expresses a single fact without repeating an entity type; only mint a NEW UPPER_SNAKE_CASE label when none of these applies:\nCOLLABORATES_WITH, DEVELOPS, FOUNDED, LEADS, LOCATED_IN, RESEARCHES, WORKS_AT\n\nReturn ONLY valid JSON, no other text.",
+    "model": "gpt-4.1-2025-04-14",
+    "raw_response": "```json\n{\n  \"entities\": [\n    {\"name\": \"Jupiter\", \"type\": \"planet\", \"start\": 0, \"end\": 7, \"value\": null, \"unit\": null},\n    {\"name\": \"the solar system\", \"type\": \"astronomical_system\", \"start\": 38, \"end\": 55, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"Jupiter\",\n      \"target_name\": \"the solar system\",\n      \"relation\": \"LARGEST_IN\",\n      \"confidence\": 0.98,\n      \"bidirectional\": false\n    }\n  ]\n}\n```",
+    "entities": [
+      [
+        "jupiter",
+        "planet"
+      ],
+      [
+        "solar system",
+        "astronomical_system"
+      ]
+    ],
+    "edges": [
+      [
+        "jupiter",
+        "LARGEST_IN",
+        "solar system"
+      ]
+    ],
+    "failures": [],
+    "vector_size": 384
+  },
+  {
+    "sentence": "Inez founded and leads Solace.",
+    "system": "You are a combined named-entity recognition and relation extraction system for the LOGOS robotics ontology.\n\nGiven input text, extract ALL named entities and ALL meaningful semantic relations between them in a SINGLE pass.\n\n## Output Format\nReturn a JSON object with two keys:\n\n```json\n{\n  \"entities\": [\n    {\"name\": \"...\", \"type\": \"...\", \"start\": 0, \"end\": 5, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"...\",\n      \"target_name\": \"...\",\n      \"relation\": \"UPPER_SNAKE_CASE\",\n      \"confidence\": 0.9,\n      \"bidirectional\": false\n    }\n  ]\n}\n```\n\n## Rules\n- Extract each entity individually; never combine multiple entities with conjunctions like 'and', 'or', or commas into one name\n- Entity names must match the text exactly\n- start/end are character offsets into the input text\n- \"type\": a short lowercase category you choose for the entity\n- Prefer specific, contentful noun phrases; do NOT extract bare adjectives, pronouns, sentence fragments, or generic standalone nouns (e.g. 'structure', 'system', 'thing', 'result'); use the canonical noun-phrase surface form\n- Temporal entities (dates/times): set \"value\" to a normalized form, ISO-8601 where possible ('1943'->'1943', 'March 1898'->'1898-03', 'the 1950s'->'195X'); \"unit\" is null\n- Quantitative entities (measurements/quantities): set \"value\" to the numeric magnitude and \"unit\" to the unit ('10 km'->10/'km'; '5 mg'->5/'mg'); plain counts: \"unit\" is null\n- All other entities: \"value\" and \"unit\" are null\n- Relation source_name and target_name must exactly match an extracted entity name\n- Use specific UPPER_SNAKE_CASE relation labels (e.g. LOCATED_IN, PART_OF, WORKS_AT, FOUNDED_BY, CAPITAL_OF)\n- Only extract relations clearly supported by the text\n- confidence is a float 0\u20131\n- If no entities or relations are found, return empty arrays\n\n## One fact per edge\nBe thorough. A single sentence can express many relationships, even between the same two entities. Read each clause and check each entity for every distinct relationship supported by the text. Give each fact its own edge. For 'Mira designed and built Atlas', extract both Mira --DESIGNED--> Atlas and Mira --BUILT--> Atlas. Before returning, check for missed facts and duplicate edges. Include only what the text supports.\n\nKeep each entity's category in its type field. Omit endpoint types and names from the predicate, even if a compound label is in the catalog. For 'Sahara is the largest desert in Africa', use Sahara (type desert) --LARGEST_IN--> Africa. Preserve the comparison and its scope. Do not add a typing edge or infer extra facts from the examples.\n\n## Known Relations\nPrefer an existing predicate from this list when it expresses a single fact without repeating an entity type; only mint a NEW UPPER_SNAKE_CASE label when none of these applies:\nCOLLABORATES_WITH, DEVELOPS, FOUNDED, LARGEST_IN, LEADS, LOCATED_IN, RESEARCHES, WORKS_AT\n\nReturn ONLY valid JSON, no other text.",
+    "model": "gpt-4.1-2025-04-14",
+    "raw_response": "```json\n{\n  \"entities\": [\n    {\"name\": \"Inez\", \"type\": \"person\", \"start\": 0, \"end\": 4, \"value\": null, \"unit\": null},\n    {\"name\": \"Solace\", \"type\": \"organization\", \"start\": 25, \"end\": 31, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"Inez\",\n      \"target_name\": \"Solace\",\n      \"relation\": \"FOUNDED\",\n      \"confidence\": 1.0,\n      \"bidirectional\": false\n    },\n    {\n      \"source_name\": \"Inez\",\n      \"target_name\": \"Solace\",\n      \"relation\": \"LEADS\",\n      \"confidence\": 1.0,\n      \"bidirectional\": false\n    }\n  ]\n}\n```",
+    "entities": [
+      [
+        "inez",
+        "person"
+      ],
+      [
+        "solace",
+        "organization"
+      ]
+    ],
+    "edges": [
+      [
+        "inez",
+        "FOUNDED",
+        "solace"
+      ],
+      [
+        "inez",
+        "LEADS",
+        "solace"
+      ]
+    ],
+    "failures": [],
+    "vector_size": 384
+  },
+  {
+    "sentence": "Inez founded Solace.",
+    "system": "You are a combined named-entity recognition and relation extraction system for the LOGOS robotics ontology.\n\nGiven input text, extract ALL named entities and ALL meaningful semantic relations between them in a SINGLE pass.\n\n## Output Format\nReturn a JSON object with two keys:\n\n```json\n{\n  \"entities\": [\n    {\"name\": \"...\", \"type\": \"...\", \"start\": 0, \"end\": 5, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"...\",\n      \"target_name\": \"...\",\n      \"relation\": \"UPPER_SNAKE_CASE\",\n      \"confidence\": 0.9,\n      \"bidirectional\": false\n    }\n  ]\n}\n```\n\n## Rules\n- Extract each entity individually; never combine multiple entities with conjunctions like 'and', 'or', or commas into one name\n- Entity names must match the text exactly\n- start/end are character offsets into the input text\n- \"type\": a short lowercase category you choose for the entity\n- Prefer specific, contentful noun phrases; do NOT extract bare adjectives, pronouns, sentence fragments, or generic standalone nouns (e.g. 'structure', 'system', 'thing', 'result'); use the canonical noun-phrase surface form\n- Temporal entities (dates/times): set \"value\" to a normalized form, ISO-8601 where possible ('1943'->'1943', 'March 1898'->'1898-03', 'the 1950s'->'195X'); \"unit\" is null\n- Quantitative entities (measurements/quantities): set \"value\" to the numeric magnitude and \"unit\" to the unit ('10 km'->10/'km'; '5 mg'->5/'mg'); plain counts: \"unit\" is null\n- All other entities: \"value\" and \"unit\" are null\n- Relation source_name and target_name must exactly match an extracted entity name\n- Use specific UPPER_SNAKE_CASE relation labels (e.g. LOCATED_IN, PART_OF, WORKS_AT, FOUNDED_BY, CAPITAL_OF)\n- Only extract relations clearly supported by the text\n- confidence is a float 0\u20131\n- If no entities or relations are found, return empty arrays\n\n## One fact per edge\nBe thorough. A single sentence can express many relationships, even between the same two entities. Read each clause and check each entity for every distinct relationship supported by the text. Give each fact its own edge. For 'Mira designed and built Atlas', extract both Mira --DESIGNED--> Atlas and Mira --BUILT--> Atlas. Before returning, check for missed facts and duplicate edges. Include only what the text supports.\n\nKeep each entity's category in its type field. Omit endpoint types and names from the predicate, even if a compound label is in the catalog. For 'Sahara is the largest desert in Africa', use Sahara (type desert) --LARGEST_IN--> Africa. Preserve the comparison and its scope. Do not add a typing edge or infer extra facts from the examples.\n\n## Known Relations\nPrefer an existing predicate from this list when it expresses a single fact without repeating an entity type; only mint a NEW UPPER_SNAKE_CASE label when none of these applies:\nCOLLABORATES_WITH, DEVELOPS, FOUNDED, LARGEST_IN, LEADS, LOCATED_IN, RESEARCHES, WORKS_AT\n\nReturn ONLY valid JSON, no other text.",
+    "model": "gpt-4.1-2025-04-14",
+    "raw_response": "```json\n{\n  \"entities\": [\n    {\"name\": \"Inez\", \"type\": \"person\", \"start\": 0, \"end\": 4, \"value\": null, \"unit\": null},\n    {\"name\": \"Solace\", \"type\": \"organization\", \"start\": 13, \"end\": 19, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"Inez\",\n      \"target_name\": \"Solace\",\n      \"relation\": \"FOUNDED\",\n      \"confidence\": 1.0,\n      \"bidirectional\": false\n    }\n  ]\n}\n```",
+    "entities": [
+      [
+        "inez",
+        "person"
+      ],
+      [
+        "solace",
+        "organization"
+      ]
+    ],
+    "edges": [
+      [
+        "inez",
+        "FOUNDED",
+        "solace"
+      ]
+    ],
+    "failures": [],
+    "vector_size": 384
+  },
+  {
+    "sentence": "Inez founded Solace but never led it.",
+    "system": "You are a combined named-entity recognition and relation extraction system for the LOGOS robotics ontology.\n\nGiven input text, extract ALL named entities and ALL meaningful semantic relations between them in a SINGLE pass.\n\n## Output Format\nReturn a JSON object with two keys:\n\n```json\n{\n  \"entities\": [\n    {\"name\": \"...\", \"type\": \"...\", \"start\": 0, \"end\": 5, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"...\",\n      \"target_name\": \"...\",\n      \"relation\": \"UPPER_SNAKE_CASE\",\n      \"confidence\": 0.9,\n      \"bidirectional\": false\n    }\n  ]\n}\n```\n\n## Rules\n- Extract each entity individually; never combine multiple entities with conjunctions like 'and', 'or', or commas into one name\n- Entity names must match the text exactly\n- start/end are character offsets into the input text\n- \"type\": a short lowercase category you choose for the entity\n- Prefer specific, contentful noun phrases; do NOT extract bare adjectives, pronouns, sentence fragments, or generic standalone nouns (e.g. 'structure', 'system', 'thing', 'result'); use the canonical noun-phrase surface form\n- Temporal entities (dates/times): set \"value\" to a normalized form, ISO-8601 where possible ('1943'->'1943', 'March 1898'->'1898-03', 'the 1950s'->'195X'); \"unit\" is null\n- Quantitative entities (measurements/quantities): set \"value\" to the numeric magnitude and \"unit\" to the unit ('10 km'->10/'km'; '5 mg'->5/'mg'); plain counts: \"unit\" is null\n- All other entities: \"value\" and \"unit\" are null\n- Relation source_name and target_name must exactly match an extracted entity name\n- Use specific UPPER_SNAKE_CASE relation labels (e.g. LOCATED_IN, PART_OF, WORKS_AT, FOUNDED_BY, CAPITAL_OF)\n- Only extract relations clearly supported by the text\n- confidence is a float 0\u20131\n- If no entities or relations are found, return empty arrays\n\n## One fact per edge\nBe thorough. A single sentence can express many relationships, even between the same two entities. Read each clause and check each entity for every distinct relationship supported by the text. Give each fact its own edge. For 'Mira designed and built Atlas', extract both Mira --DESIGNED--> Atlas and Mira --BUILT--> Atlas. Before returning, check for missed facts and duplicate edges. Include only what the text supports.\n\nKeep each entity's category in its type field. Omit endpoint types and names from the predicate, even if a compound label is in the catalog. For 'Sahara is the largest desert in Africa', use Sahara (type desert) --LARGEST_IN--> Africa. Preserve the comparison and its scope. Do not add a typing edge or infer extra facts from the examples.\n\n## Known Relations\nPrefer an existing predicate from this list when it expresses a single fact without repeating an entity type; only mint a NEW UPPER_SNAKE_CASE label when none of these applies:\nCOLLABORATES_WITH, DEVELOPS, FOUNDED, LARGEST_IN, LEADS, LOCATED_IN, RESEARCHES, WORKS_AT\n\nReturn ONLY valid JSON, no other text.",
+    "model": "gpt-4.1-2025-04-14",
+    "raw_response": "```json\n{\n  \"entities\": [\n    {\"name\": \"Inez\", \"type\": \"person\", \"start\": 0, \"end\": 4, \"value\": null, \"unit\": null},\n    {\"name\": \"Solace\", \"type\": \"organization\", \"start\": 15, \"end\": 21, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"Inez\",\n      \"target_name\": \"Solace\",\n      \"relation\": \"FOUNDED\",\n      \"confidence\": 1.0,\n      \"bidirectional\": false\n    }\n  ]\n}\n```",
+    "entities": [
+      [
+        "inez",
+        "person"
+      ],
+      [
+        "solace",
+        "organization"
+      ]
+    ],
+    "edges": [
+      [
+        "inez",
+        "FOUNDED",
+        "solace"
+      ]
+    ],
+    "failures": [],
+    "vector_size": 384
+  },
+  {
+    "sentence": "Mercury is the closest planet to the Sun.",
+    "system": "You are a combined named-entity recognition and relation extraction system for the LOGOS robotics ontology.\n\nGiven input text, extract ALL named entities and ALL meaningful semantic relations between them in a SINGLE pass.\n\n## Output Format\nReturn a JSON object with two keys:\n\n```json\n{\n  \"entities\": [\n    {\"name\": \"...\", \"type\": \"...\", \"start\": 0, \"end\": 5, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"...\",\n      \"target_name\": \"...\",\n      \"relation\": \"UPPER_SNAKE_CASE\",\n      \"confidence\": 0.9,\n      \"bidirectional\": false\n    }\n  ]\n}\n```\n\n## Rules\n- Extract each entity individually; never combine multiple entities with conjunctions like 'and', 'or', or commas into one name\n- Entity names must match the text exactly\n- start/end are character offsets into the input text\n- \"type\": a short lowercase category you choose for the entity\n- Prefer specific, contentful noun phrases; do NOT extract bare adjectives, pronouns, sentence fragments, or generic standalone nouns (e.g. 'structure', 'system', 'thing', 'result'); use the canonical noun-phrase surface form\n- Temporal entities (dates/times): set \"value\" to a normalized form, ISO-8601 where possible ('1943'->'1943', 'March 1898'->'1898-03', 'the 1950s'->'195X'); \"unit\" is null\n- Quantitative entities (measurements/quantities): set \"value\" to the numeric magnitude and \"unit\" to the unit ('10 km'->10/'km'; '5 mg'->5/'mg'); plain counts: \"unit\" is null\n- All other entities: \"value\" and \"unit\" are null\n- Relation source_name and target_name must exactly match an extracted entity name\n- Use specific UPPER_SNAKE_CASE relation labels (e.g. LOCATED_IN, PART_OF, WORKS_AT, FOUNDED_BY, CAPITAL_OF)\n- Only extract relations clearly supported by the text\n- confidence is a float 0\u20131\n- If no entities or relations are found, return empty arrays\n\n## One fact per edge\nBe thorough. A single sentence can express many relationships, even between the same two entities. Read each clause and check each entity for every distinct relationship supported by the text. Give each fact its own edge. For 'Mira designed and built Atlas', extract both Mira --DESIGNED--> Atlas and Mira --BUILT--> Atlas. Before returning, check for missed facts and duplicate edges. Include only what the text supports.\n\nKeep each entity's category in its type field. Omit endpoint types and names from the predicate, even if a compound label is in the catalog. For 'Sahara is the largest desert in Africa', use Sahara (type desert) --LARGEST_IN--> Africa. Preserve the comparison and its scope. Do not add a typing edge or infer extra facts from the examples.\n\n## Known Relations\nPrefer an existing predicate from this list when it expresses a single fact without repeating an entity type; only mint a NEW UPPER_SNAKE_CASE label when none of these applies:\nCOLLABORATES_WITH, DEVELOPS, FOUNDED, LARGEST_IN, LEADS, LOCATED_IN, RESEARCHES, WORKS_AT\n\nReturn ONLY valid JSON, no other text.",
+    "model": "gpt-4.1-2025-04-14",
+    "raw_response": "```json\n{\n  \"entities\": [\n    {\"name\": \"Mercury\", \"type\": \"planet\", \"start\": 0, \"end\": 7, \"value\": null, \"unit\": null},\n    {\"name\": \"the Sun\", \"type\": \"star\", \"start\": 38, \"end\": 45, \"value\": null, \"unit\": null}\n  ],\n  \"relations\": [\n    {\n      \"source_name\": \"Mercury\",\n      \"target_name\": \"the Sun\",\n      \"relation\": \"CLOSEST_TO\",\n      \"confidence\": 0.95,\n      \"bidirectional\": false\n    }\n  ]\n}\n```",
+    "entities": [
+      [
+        "mercury",
+        "planet"
+      ],
+      [
+        "sun",
+        "star"
+      ]
+    ],
+    "edges": [
+      [
+        "mercury",
+        "CLOSEST_TO",
+        "sun"
+      ]
+    ],
+    "failures": [],
+    "vector_size": 384
+  }
+]

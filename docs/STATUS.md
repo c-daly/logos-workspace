@@ -1,5 +1,21 @@
 # LOGOS Project Status
 
+## 28 December 2026 · [Sophia and Cliste integration](https://github.com/c-daly/logos-workspace/issues/16)
+
+The first connected loop is on main in Sophia, Hermes and Apollo. The following
+checks used branch builds. The next end-to-end test is to teach a fact,
+correct it and ask a later question without supplying the answer. Check the
+recorded evidence, the context Hermes actually received and the spoken answer.
+
+| Work | Observed behavior | Remaining question |
+| --- | --- | --- |
+| [Ordered admission](https://github.com/c-daly/sophia/commit/83e4f55a35a935bd7abdd7429ffe4318531a9a10) · [Sophia #154](https://github.com/c-daly/sophia/issues/154) | Both replies from a second conversation entered the journal during a graph stall in three runs. All three rapid follow-ups missed context. | When can the next turn use the completed generation? |
+| [Experience encoding](https://github.com/c-daly/sophia/commit/40c373db8562a3fcbbe70cbf822450dd0546f50a) · [Sophia #153](https://github.com/c-daly/sophia/issues/153) | Operational IDs stay available for provenance. Changing identifiers alone leaves encoded content stable in the tested cases. | Can later recall distinguish corrections and their sources? |
+| [Direct association experiment](https://github.com/c-daly/sophia/commit/fc0b88af1ab45322890494d030e2d11e24bc9e29) | The combined branch includes both Sophia patches above. On 32 fixed histories, simple fragment overlap recovered the same candidate sets. | Does associative recall improve decisions on fresh cases with less textual overlap? |
+| [Sophia catalog publication](https://github.com/c-daly/sophia/commit/bc499d7d42592902dc47b2c41c3d6f5109219012) and [Hermes extraction](https://github.com/c-daly/hermes/commit/014680389f85ca6ef83f671b9e43db1ab81f1bef) | The [proposal checks](../experiments/sophia-hcg-cliste-translation/one-fact-per-edge.md) retained two predicates on one ordered pair. | Can separate running extractors see new types and relations after a graph update? |
+
+## May 2026 baseline
+
 **Generated:** 2026-05-30
 **Previous update:** 2026-05-25
 **Foundry Version:** v0.7.1 (sophia/hermes pinned; apollo/talos still v0.5.0 — see S1-07)
