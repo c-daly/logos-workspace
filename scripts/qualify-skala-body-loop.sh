@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the first body-effect experiment with selected, committed service versions.
+# Set BODY_CHECK_LIFECYCLE=pause or disconnect to also interrupt a pulse in Gazebo.
 set -euo pipefail
 
 if [[ $# != 7 ]]; then
@@ -10,6 +10,17 @@ fi
 : "${SOPHIA_IMAGE:?Select a Sophia runtime image compatible with SOPHIA_REF}"
 NEO4J_IMAGE=${NEO4J_IMAGE:-neo4j:5.11.0}
 BODY_RUN_TIMEOUT_SECONDS=${BODY_RUN_TIMEOUT_SECONDS:-180}
+BODY_CHECK_LIFECYCLE=${BODY_CHECK_LIFECYCLE:-off}
+BODY_PULSE_DIRECTION=${BODY_PULSE_DIRECTION:-forward}
+case "$BODY_CHECK_LIFECYCLE" in
+    off|pause|disconnect) ;;
+    *) echo "BODY_CHECK_LIFECYCLE must be off, pause or disconnect" >&2; exit 2 ;;
+esac
+case "$BODY_PULSE_DIRECTION" in
+    forward|reverse) ;;
+    *) echo "BODY_PULSE_DIRECTION must be forward or reverse" >&2; exit 2 ;;
+esac
+script_dir=$(cd "$(dirname "$0")" && pwd)
 
 # Validate the deadline tool before acquiring any simulator resources.
 if ! timeout_cmd=$(command -v timeout || command -v gtimeout) ||
@@ -30,7 +41,8 @@ cleanup() {
     local status=$?
     trap - EXIT
     "$timeout_cmd" 10s docker logs "$sim" >"$output/simulator.log" 2>&1 || true
-    "$timeout_cmd" 30s docker rm -fv "$prefix-sophia" "$prefix-restore" "$sim" "$database" >/dev/null 2>&1 || true
+    "$timeout_cmd" 30s docker rm -fv "$prefix-sophia" "$prefix-restore" \
+        "$prefix-interrupt" "$prefix-recover" "$sim" "$database" >/dev/null 2>&1 || true
     "$timeout_cmd" 10s docker network rm "$prefix-agent" "$prefix-storage" >/dev/null 2>&1 || true
     local containers networks
     if ! containers=$("$timeout_cmd" 5s docker ps -a --filter "name=$prefix-" --format '{{.Names}}') ||
@@ -57,6 +69,9 @@ sophia_ref=$(git -C "$5" rev-parse "$6^{commit}")
     for runtime_image in "$SKALA_IMAGE" "$SOPHIA_IMAGE" "$NEO4J_IMAGE"; do
         docker image inspect --format '{{.Id}} {{join .RepoTags ","}}' "$runtime_image"
     done
+    if [[ $BODY_CHECK_LIFECYCLE != off ]]; then
+        printf 'lifecycle %s %s\n' "$BODY_CHECK_LIFECYCLE" "$BODY_PULSE_DIRECTION"
+    fi
 } >"$output/versions.txt"
 mkdir "$snapshot/skala" "$snapshot/talos" "$snapshot/sophia"
 git -C "$1" archive "$skala_ref" software/skala_sim software/skala_body | tar -x -C "$snapshot/skala"
@@ -115,19 +130,28 @@ except OSError:
     print(json.dumps({"operator_loopback_ready": True, "operator_on_body_network": False}))
 ' "$sim" >"$output/operator-isolation.json"
 
-run_sophia() {
-    local name=$1
-    shift
-    docker create --name "$prefix-$name" --network "$prefix-agent" \
+create_sophia() {
+    local name=$1 life=$2 script=$3
+    local interactive=false
+    shift 3
+    if [[ $script == body_lifecycle_probe.py ]]; then
+        interactive=true
+    fi
+    docker create --interactive="$interactive" --name "$prefix-$name" --network "$prefix-agent" \
         -v "$snapshot/sophia:/qualification/sophia:ro" \
         -v "$snapshot/talos/src:/qualification/talos-src:ro" \
         -e PYTHONPATH=/qualification/sophia/src:/qualification/talos-src \
         -e OMP_NUM_THREADS=2 -e MKL_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=2 \
         -e "NEO4J_PASSWORD=$password" --entrypoint python "$SOPHIA_IMAGE" \
-        -u /qualification/sophia/scripts/qualify_body_loop.py \
+        -u "/qualification/sophia/scripts/$script" \
         --host "$sim" --neo4j-uri "bolt://$database:7687" \
-        --life-id "$prefix" "$@" >/dev/null
+        --life-id "$life" "$@" >/dev/null
     docker network connect "$prefix-storage" "$prefix-$name"
+}
+run_sophia() {
+    local name=$1
+    shift
+    create_sophia "$name" "$prefix" qualify_body_loop.py "$@"
     "$timeout_cmd" --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" docker start -a "$prefix-$name" >"$output/$name.jsonl" 2>&1
     wait_for gym_stopped
     gym_state |
@@ -174,4 +198,17 @@ for name, count in (("sophia", 6), ("restore", 0)):
     assert stop["mode"] == "stopped" and not stop["running"] and stop["last_sequence"] == count
 print("Verified six guarded simulated action results, two distinct sessions, and exact restored event IDs.")
 PY
+if [[ $BODY_CHECK_LIFECYCLE != off ]]; then
+    echo "Testing $BODY_CHECK_LIFECYCLE during a $BODY_PULSE_DIRECTION pulse in a separate life"
+    # Only the body probe enters the agent containers. The operator runs on the host.
+    cp "$script_dir/body_lifecycle_probe.py" "$snapshot/sophia/scripts/"
+    for phase in interrupt recover; do
+        create_sophia "$phase" "$prefix-lifecycle" body_lifecycle_probe.py \
+            --phase "$phase" --direction "$BODY_PULSE_DIRECTION" --fault "$BODY_CHECK_LIFECYCLE"
+    done
+    "$timeout_cmd" --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" \
+        python3 -u "$script_dir/check_skala_lifecycle.py" "$prefix" "$BODY_CHECK_LIFECYCLE" \
+        >"$output/lifecycle.jsonl"
+    echo "Verified interrupted motion, durable recall, pose reset and clock reset."
+fi
 echo "Results saved in $output"
