@@ -2,6 +2,18 @@
 
 ## 30 December 2026 · [Skala simulation and Talos](https://github.com/c-daly/logos-workspace/issues/20)
 
+The [direct control check](../experiments/skala-direct-controls-20261230/README.md)
+used [Skala #5](https://github.com/c-daly/skala/pull/5) and
+[Sophia #278](https://github.com/c-daly/sophia/pull/278) through the existing
+Talos client. A supplied sequence steered, straightened, aimed the camera
+while rolling and braked. A replacement process recalled all six measured
+intervals without moving. A doorway trial showed the tracks still turning
+after the chassis had stopped against a wall. The check now requires
+independent evidence of sustained travel and rest before the next command.
+One concurrent run lost control after three commands. A repeat with one
+fewer active simulator completed the six steps. Autonomous steering and
+physical motor and servo behavior remain untested.
+
 The bounded body loop on Sophia and Talos main can restore six observed actions
 in a new process. The [interruption checks](../experiments/skala-body-lifecycle-20261230/README.md)
 also exercise missing confirmation, competing clients, pose reset and a world
@@ -12,7 +24,7 @@ Skala's original simulator completed the pulse after the client disconnected.
 [Skala #4](https://github.com/c-daly/skala/pull/4) interrupted it in the tested
 cases. [Skala #3](https://github.com/c-daly/skala/pull/3) corrected the
 diagnostic when feedback was lost. Both checks passed again on Skala main
-at `d9b90dc`. Continuous operation, a silent network outage and physical
+at `d9b90dc`. Long-running operation, a silent network outage and physical
 stopping remain unqualified.
 
 ## 28 December 2026 · [Sophia and Cliste integration](https://github.com/c-daly/logos-workspace/issues/16)
