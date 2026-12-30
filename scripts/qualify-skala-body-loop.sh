@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Set BODY_CHECK_LIFECYCLE=pause or disconnect to also interrupt a pulse in Gazebo.
+# Set BODY_CONTROL_MODE=direct for held track speeds and camera setpoints.
 set -euo pipefail
 
 if [[ $# != 7 ]]; then
@@ -12,6 +13,20 @@ NEO4J_IMAGE=${NEO4J_IMAGE:-neo4j:5.11.0}
 BODY_RUN_TIMEOUT_SECONDS=${BODY_RUN_TIMEOUT_SECONDS:-180}
 BODY_CHECK_LIFECYCLE=${BODY_CHECK_LIFECYCLE:-off}
 BODY_PULSE_DIRECTION=${BODY_PULSE_DIRECTION:-forward}
+BODY_CONTROL_MODE=${BODY_CONTROL_MODE:-pulse}
+launch_options=(scenario:=doorway)
+case "$BODY_CONTROL_MODE" in
+    pulse) ;;
+    direct)
+        if [[ $BODY_CHECK_LIFECYCLE != off || $BODY_PULSE_DIRECTION != forward ]]; then
+            echo "Pulse interventions and reverse-pulse selection require pulse mode" >&2
+            exit 2
+        fi
+        # The doorway wall can halt the body while its tracks continue turning.
+        launch_options=(scenario:=open body_mode:=direct)
+        ;;
+    *) echo "BODY_CONTROL_MODE must be pulse or direct" >&2; exit 2 ;;
+esac
 case "$BODY_CHECK_LIFECYCLE" in
     off|pause|disconnect) ;;
     *) echo "BODY_CHECK_LIFECYCLE must be off, pause or disconnect" >&2; exit 2 ;;
@@ -72,6 +87,9 @@ sophia_ref=$(git -C "$5" rev-parse "$6^{commit}")
     if [[ $BODY_CHECK_LIFECYCLE != off ]]; then
         printf 'lifecycle %s %s\n' "$BODY_CHECK_LIFECYCLE" "$BODY_PULSE_DIRECTION"
     fi
+    if [[ $BODY_CONTROL_MODE == direct ]]; then
+        printf 'control direct\nscenario open\n'
+    fi
 } >"$output/versions.txt"
 mkdir "$snapshot/skala" "$snapshot/talos" "$snapshot/sophia"
 git -C "$1" archive "$skala_ref" software/skala_sim software/skala_body | tar -x -C "$snapshot/skala"
@@ -90,9 +108,9 @@ docker run -d --name "$sim" --network "$prefix-agent" \
         cd /tmp/bodyws
         colcon build --packages-select skala_body skala_sim --symlink-install
         source install/setup.bash
-        exec ros2 launch skala_sim gym.launch.py rate:=1 scenario:=doorway \
-            port:=18768 operator_bind:=127.0.0.1 body_port:=18821 body_bind:=0.0.0.0
-    ' >/dev/null
+        exec ros2 launch skala_sim gym.launch.py rate:=1 \
+            port:=18768 operator_bind:=127.0.0.1 body_port:=18821 body_bind:=0.0.0.0 "$@"
+    ' bash "${launch_options[@]}" >/dev/null
 docker run -d --name "$database" --network "$prefix-storage" \
     -e "NEO4J_AUTH=neo4j/$password" \
     -e NEO4J_server_memory_heap_initial__size=256m \
@@ -110,10 +128,12 @@ wait_for() {
     done
 }
 gym_state() {
-    "$timeout_cmd" 5s docker exec "$sim" curl --connect-timeout 2 --max-time 3 -fsS http://127.0.0.1:18768/api/gym/state
+    "$timeout_cmd" 5s docker exec "$sim" curl --connect-timeout 2 --max-time 3 -fsS "http://127.0.0.1:18768/api/gym/${1:-state}"
 }
 gym_stopped() {
-    gym_state |
+    local route=state
+    if [[ $BODY_CONTROL_MODE == direct ]]; then route=controls; fi
+    gym_state "$route" |
         python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(not (s["ready"] and s["mode"] == "stopped" and not s["running"]))'
 }
 wait_for gym_stopped
@@ -157,6 +177,21 @@ run_sophia() {
     gym_state |
         python3 -c 'import json,sys; s=json.load(sys.stdin); print(json.dumps({k:s[k] for k in ("mode","ready","running","last_sequence")}))' >"$output/$name-stop.json"
 }
+
+if [[ $BODY_CONTROL_MODE == direct ]]; then
+    echo "Measuring held track speeds and camera movement in Gazebo"
+    # Only the simulator can read world pose. Its observer never sends data to Sophia.
+    "$timeout_cmd" --kill-after=5s "${BODY_RUN_TIMEOUT_SECONDS}s" \
+        docker exec -i "$sim" python3 -u - --observe \
+        <"$script_dir/check_skala_direct.py" >"$output/trajectory.jsonl" &
+    observer=$!
+    run_sophia sophia --direct
+    wait "$observer"
+    run_sophia restore --direct --recall-only
+    python3 "$script_dir/check_skala_direct.py" "$output" | tee "$output/direct.json"
+    echo "Results saved in $output"
+    exit 0
+fi
 
 echo "Running the bounded body-effect experiment"
 run_sophia sophia
