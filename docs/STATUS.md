@@ -1,5 +1,19 @@
 # LOGOS Project Status
 
+## 30 December 2026 · [Skala simulation and Talos](https://github.com/c-daly/logos-workspace/issues/20)
+
+The bounded body loop on Sophia and Talos main can restore six observed actions
+in a new process. The [interruption checks](../experiments/skala-body-lifecycle-20261230/README.md)
+also exercise missing confirmation, competing clients, pose reset and a world
+clock rewind. A second process recalled both attempts at an identical pulse
+and used only the confirmed one to predict its effect.
+
+Skala's original simulator completed the pulse after the client disconnected.
+[Skala #4](https://github.com/c-daly/skala/pull/4) interrupted it in the tested
+cases. [Skala #3](https://github.com/c-daly/skala/pull/3) corrected the
+diagnostic when feedback was lost. Continuous operation, a silent network
+outage and physical stopping remain unqualified.
+
 ## 28 December 2026 · [Sophia and Cliste integration](https://github.com/c-daly/logos-workspace/issues/16)
 
 The first connected loop is on main in Sophia, Hermes and Apollo. The following

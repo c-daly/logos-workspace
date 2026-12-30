@@ -46,7 +46,7 @@ The final legacy streaming review correction also bounded writes while allowing 
 
 The experiment establishes an end-to-end body/experience/decision path and persistence for the prescribed action-effect task. Exact action-identity recall followed by a fixed numerical decision rule matched direct lookup. The goals, candidate generation, front-range metric and exploration order are prescribed by the task. Learning the semantics of unfamiliar capabilities, transferring to novel states or actions, autonomous goal selection, and physical Skala behavior remain unqualified.
 
-The operator script provides isolated launch, reset by fresh launch, bounded run, stop and teardown. Live pause/resume, reset or takeover during an in-flight movement, and longer-running asynchronous sensing require further qualification before a continuous body loop.
+The original operator script provided isolated launch, reset by fresh launch, bounded run, stop and teardown. The [follow-up checks](../skala-body-lifecycle-20261230/README.md) exercise pause during motion, client disconnection, manual takeover, operator pose reset and clock rewind. Longer-running asynchronous sensing still needs qualification.
 
 ## Skala-owned interface retest
 
@@ -71,7 +71,7 @@ The Skala-owned server provides a common transport for future physical drive and
 
 ## Reproduce
 
-Select compatible local runtime images and committed source revisions. The current runner uses Skala's ROS Jazzy image and Sophia's CPU qualification runtime with Cliste 0.2.0 and Foundry 0.7.5. The selected Talos client source is mounted into the Sophia qualification process. [Image identities and full commit hashes](skala-owned/versions.txt).
+Select compatible local runtime images and committed source revisions. The December 22 run used Skala's ROS Jazzy image and Sophia's CPU qualification runtime with Cliste 0.2.0 and Foundry 0.7.5. The runner mounts the selected Talos client source into the Sophia process. See [image identities and full commit hashes](skala-owned/versions.txt) for this run and the [interruption checks](../skala-body-lifecycle-20261230/README.md) for the later revisions.
 
 ```bash
 SKALA_IMAGE=skala/ros2-workstation:jazzy-local \
