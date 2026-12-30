@@ -9,8 +9,10 @@ Talos client. A supplied sequence steered, straightened, aimed the camera
 while rolling and braked. A replacement process recalled all six measured
 intervals without moving. A doorway trial showed the tracks still turning
 after the chassis had stopped against a wall. The check now requires
-independent evidence of sustained travel. Autonomous steering and physical
-motor and servo behavior remain untested.
+independent evidence of sustained travel and rest before the next command.
+One concurrent run lost control after three commands. A repeat with one
+fewer active simulator completed the six steps. Autonomous steering and
+physical motor and servo behavior remain untested.
 
 The bounded body loop on Sophia and Talos main can restore six observed actions
 in a new process. The [interruption checks](../experiments/skala-body-lifecycle-20261230/README.md)

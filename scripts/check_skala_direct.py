@@ -35,10 +35,12 @@ def observe() -> None:
             )
             if state["mode"] == "stopped":
                 return
-        time.sleep(0.08)
+        # Sample near the pose publication rate during braking. The interval
+        # between a stationary reading and the next camera command can be short.
+        time.sleep(0.04 if state["last_sequence"] == 5 else 0.08)
 
 
-def path_summary(samples: list[Record]) -> Record:
+def path_summary(samples: list[Record], brake_time: float) -> Record:
     require(bool(samples) and samples[-1]["mode"] == "stopped", "missing final stop")
     require(samples[-1]["last_sequence"] == 6, "missing final command")
     for a, b in zip(samples, samples[1:]):
@@ -58,6 +60,23 @@ def path_summary(samples: list[Record]) -> Record:
         require(speed > 0.01, f"chassis stopped before braking at {b['time']:.3f}s")
         speeds.append(speed)
     require(bool(speeds), "not enough samples to verify sustained travel")
+    # The brake command can have a real deceleration interval. Once the next
+    # body observation reports rest, verify travel has ceased independently
+    # before the next command and across the camera handoff.
+    stationary = [s for s in samples if s["last_sequence"] >= 5 and s["time"] >= brake_time]
+    brake = [s for s in stationary if s["last_sequence"] == 5]
+    require(
+        len(brake) >= 2 and brake[-1]["time"] > brake[0]["time"],
+        "insufficient world samples between observed brake and recenter",
+    )
+    for a, b in zip(stationary, stationary[1:]):
+        dt = b["time"] - a["time"]
+        p, q = a["observer_pose"], b["observer_pose"]
+        require(
+            math.hypot(q["x"] - p["x"], q["y"] - p["y"]) <= 0.005 * dt + 1e-6
+            and abs(math.remainder(q["heading"] - p["heading"], math.tau)) <= 0.01 * dt + 1e-6,
+            f"world motion after brake at {b['time']:.3f}s",
+        )
     segments = []
     for index in range(7):
         poses = [s["observer_pose"] for s in samples if s["last_sequence"] == index]
@@ -76,7 +95,11 @@ def path_summary(samples: list[Record]) -> Record:
         segments.append(
             {"step": index, "samples": len(poses), "displacement_m": travel, "yaw_rad": yaw}
         )
-    return {"world_segments": segments, "minimum_rolling_speed_m_s": min(speeds)}
+    return {
+        "world_segments": segments,
+        "minimum_rolling_speed_m_s": min(speeds),
+        "stationary_brake_samples": len(brake),
+    }
 
 
 def records(directory: Path, name: str) -> list[Record]:
@@ -212,7 +235,11 @@ def check(directory: Path) -> Record:
             }
         )
     trajectory = [json.loads(s) for s in (directory / "trajectory.jsonl").read_text().splitlines()]
-    return {"restored": len(actions), "steps": steps, **path_summary(trajectory)}
+    return {
+        "restored": len(actions),
+        "steps": steps,
+        **path_summary(trajectory, follow_up[4]["body_time"]),
+    }
 
 
 if __name__ == "__main__":

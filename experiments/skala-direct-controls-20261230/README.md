@@ -66,6 +66,14 @@ runner used the default doorway and recorded only the control mode.
 The revised direct run specifies open ground and records the scenario.
 The original pulse baseline still uses the doorway.
 
+The brake check permits initial slowdown. From the next body reading that
+reports rest, it requires at least two world samples at distinct times
+before camera recentering. Translation must remain within 0.005 m/s and
+rotation within 0.01 rad/s through the final stop, with a numerical tolerance
+of one micrometre and one microradian per sample pair. The recorder samples
+every 40 ms while braking and every 80 ms otherwise. The original recordings
+used 80 ms throughout and provide enough independent samples for this check.
+
 ## Repeat after camera handoff changes
 
 The first two trials used Skala `600f9f2`. At `15edf74`, a pulse
@@ -75,11 +83,30 @@ contains 157 samples. It again shows opposite turns, a minimum rolling
 speed of 0.040 m/s and travel during the camera change. All six results
 were restored with no additional command.
 
+## Braking and concurrent operation
+
+A later [201-sample run](brake/trajectory.jsonl) used the faster brake
+sampling above. Six world samples from 29.478 through 29.716 simulator
+seconds showed the chassis at rest after the brake observation and before
+the camera recentered. All six retained results matched again.
+
+An [interrupted trial](interrupted/trajectory.jsonl) ran while two other
+Gazebo worlds were active. The second drive update was followed by a
+camera-only command. The fourth action returned `uncertain` with
+`direct control interrupted`. The observer recorded `stopped` at
+28.696 simulator seconds with three accepted commands. The attempt ended
+before braking or recovery could be checked. The trace does not distinguish
+lease expiry from another interruption. The 201-sample run followed after
+one of the other worlds exited, with the same revisions and four-second
+lease. These two runs cannot establish causality or a concurrency limit.
+
 | Trial | Revisions and images | Movement and feedback | Recovery | Isolation |
 |---|---|---|---|---|
 | Open floor | [Versions](open/versions.txt) | [Six updates](open/sophia.jsonl) · [Stop](open/sophia-stop.json) | [Restored](open/restore.jsonl) · [Stop](open/restore-stop.json) | [Operator](open/operator-isolation.json) |
 | Doorway | [Versions](doorway/versions.txt) | [Six updates](doorway/sophia.jsonl) · [Stop](doorway/sophia-stop.json) | [Restored](doorway/restore.jsonl) · [Stop](doorway/restore-stop.json) | [Operator](doorway/operator-isolation.json) |
 | Open floor after review | [Versions](review/versions.txt) | [Six updates](review/sophia.jsonl) · [Stop](review/sophia-stop.json) | [Restored](review/restore.jsonl) · [Stop](review/restore-stop.json) | [Operator](review/operator-isolation.json) |
+| Interrupted | [Versions](interrupted/versions.txt) | [Three updates and an uncertain attempt](interrupted/sophia.jsonl) | Not reached | [Operator](interrupted/operator-isolation.json) |
+| Brake check | [Versions](brake/versions.txt) | [Six updates](brake/sophia.jsonl) · [Stop](brake/sophia-stop.json) | [Restored](brake/restore.jsonl) · [Stop](brake/restore-stop.json) | [Operator](brake/operator-isolation.json) |
 
 The JSONL files contain the emitted data records. Process diagnostics are
 excluded. The command traces have different session durations. These
@@ -93,11 +120,14 @@ From the workspace root, replay the measurements and the negative controls.
 ```bash
 python3 scripts/check_skala_direct.py experiments/skala-direct-controls-20261230/open
 python3 scripts/check_skala_direct.py experiments/skala-direct-controls-20261230/review
+python3 scripts/check_skala_direct.py experiments/skala-direct-controls-20261230/brake
 python3 -m unittest discover -s tests -p test_skala_direct.py
 ```
 
 The tests verify the expected doorway failure and deliberately alter
 camera and restored feedback while leaving the targets or IDs unchanged.
+They also check a delayed stop with unchanged body readings and a trace
+with too little evidence of rest before the camera recenters.
 
 ## Run the live check
 
