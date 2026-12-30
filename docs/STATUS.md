@@ -11,8 +11,9 @@ and used only the confirmed one to predict its effect.
 Skala's original simulator completed the pulse after the client disconnected.
 [Skala #4](https://github.com/c-daly/skala/pull/4) interrupted it in the tested
 cases. [Skala #3](https://github.com/c-daly/skala/pull/3) corrected the
-diagnostic when feedback was lost. Continuous operation, a silent network
-outage and physical stopping remain unqualified.
+diagnostic when feedback was lost. Both checks passed again on Skala main
+at `d9b90dc`. Continuous operation, a silent network outage and physical
+stopping remain unqualified.
 
 ## 28 December 2026 · [Sophia and Cliste integration](https://github.com/c-daly/logos-workspace/issues/16)
 
