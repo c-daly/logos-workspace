@@ -10,6 +10,7 @@ from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -74,7 +75,7 @@ async def replay(batch: Row) -> Row:
     stores: dict[str, JournalDouble] = {}
 
     async def open_memory(
-        driver: object, database: str, life_id: str, **kw: int
+        driver: object, database: str, life_id: str, **kw: Any
     ) -> ExperienceService:
         if life_id not in stores:
             stores[life_id] = JournalDouble(life_id)

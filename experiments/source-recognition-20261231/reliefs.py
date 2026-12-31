@@ -24,10 +24,10 @@ def split(rng: Random) -> tuple[list[Profile], list[tuple[Profile, Profile, Prof
     practice = [v for pair in pairs[:6] for v in pair]
     extras = [v for pair in pairs[10:] for v in pair]
     rng.shuffle(extras)
-    groups = [
-        (*rng.sample(pair, 2), other)
-        for pair, other in zip(pairs[6:10], extras, strict=True)
-    ]
+    groups = []
+    for pair, other in zip(pairs[6:10], extras, strict=True):
+        a, b = rng.sample(pair, 2)
+        groups.append((a, b, other))
     return practice, groups
 
 
