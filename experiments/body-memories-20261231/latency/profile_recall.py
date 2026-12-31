@@ -1,5 +1,7 @@
 """Replay run-02 for latency only. All timers are inclusive elapsed milliseconds."""
 
+from __future__ import annotations
+
 import asyncio
 from collections import Counter
 from contextlib import ExitStack
@@ -10,6 +12,7 @@ import os
 import sys
 from threading import local
 from time import perf_counter_ns
+from typing import Any, TypedDict
 from unittest.mock import patch
 
 from cliste.codecs.text import SequenceCodebook
@@ -24,21 +27,21 @@ VARIANT, PHASE = sys.argv[1:]
 worker = local()
 
 
-def elapsed(start):
+def elapsed(start: int) -> float:
     return (perf_counter_ns() - start) / 1e6
 
 
-def report(stage, **data):
+def report(stage: str, **data: object) -> None:
     print(
         json.dumps(dict(variant=VARIANT, phase=PHASE, stage=stage, **data)), flush=True
     )
 
 
-def timed(stack, obj, method, key):
+def timed(stack: ExitStack, obj: object, method: str, key: str) -> None:
     original = getattr(obj, method)
 
     @wraps(original)
-    def measure(*args, **kwargs):
+    def measure(*args: Any, **kwargs: Any) -> Any:
         stats = getattr(worker, "stats", None)
         if stats is None:
             return original(*args, **kwargs)
@@ -60,10 +63,10 @@ def timed(stack, obj, method, key):
     stack.enter_context(patch.object(obj, method, measure))
 
 
-def instrument(stack, branches):
+def instrument(stack: ExitStack, branches: dict[str, Counter[str]]) -> None:
     original = bodies._read
 
-    def read(name, *args):
+    def read(name: str, *args: Any) -> bodies.BodyRecall:
         worker.stats = branches[name] = Counter()
         start = perf_counter_ns()
         try:
@@ -90,34 +93,58 @@ def instrument(stack, branches):
         timed(stack, obj, method, key)
 
 
+class Capture(TypedDict):
+    manifest: dict[str, Any]
+    raw: dict[str, Any]
+
+
 class Replay:
-    def __init__(self, row):
+    def __init__(self, row: Capture) -> None:
         self.row = row
 
-    def describe(self):
+    def describe(self) -> dict[str, Any]:
         return self.row["manifest"]
 
-    def observe(self):
+    def observe(self) -> dict[str, Any]:
         return self.row["raw"]
 
 
-def admit(memories, name, record, payloads):
+def _samples(event: experience.Experience) -> dict[str, dict[str, Any]]:
+    assert isinstance(event.content, dict)
+    samples = event.content["samples"]
+    assert isinstance(samples, dict)
+    readings = {}
+    for name, sample in samples.items():
+        assert isinstance(sample, dict)
+        readings[name] = sample
+    return readings
+
+
+def admit(
+    memories: bodies.BodyMemories,
+    name: str,
+    record: Capture,
+    payloads: dict[str, bytes],
+) -> tuple[experience.AdmissionReceipt, experience.Experience]:
     with memories.session(
         name, Replay(record), read_payload=payloads.__getitem__
     ) as session:
         receipt = session.observe()
         event = memories.coordinator(name).readback(receipt).experience
         if name == MIRA and payloads:
-            assert (
-                session.payload(event.content["samples"]["camera_rgb"])
-                == payloads["sample"]
-            )
+            assert session.payload(_samples(event)["camera_rgb"]) == payloads["sample"]
         return receipt, event
 
 
-async def query(memories, expected, stage, sensor=None, profile=True):
+async def query(
+    memories: bodies.BodyMemories,
+    expected: dict[str, dict[str, Any]],
+    stage: str,
+    sensor: str | None = None,
+    profile: bool = True,
+) -> None:
     names = [SKALA, MIRA] if sensor == "camera_rgb" else None
-    branches = {}
+    branches: dict[str, Counter[str]] = {}
     with ExitStack() as stack:
         if profile:
             instrument(stack, branches)
@@ -130,12 +157,12 @@ async def query(memories, expected, stage, sensor=None, profile=True):
         assert result.status == ("supported" if hit else "no_match"), result
         assert len(result.evidence) == int(hit)
         if hit:
-            samples = result.evidence[0].experience.content["samples"]
+            samples = _samples(result.evidence[0].experience)
             assert {k: s["value"] for k, s in samples.items()} == expected[name]
     report(stage, wall=wall, branches=branches)
 
 
-async def main():
+async def main() -> None:
     with open("/capture.jsonl") as stream:
         rows = list(map(json.loads, stream))
     records = {r["manifest"]["body_id"]: r for r in rows if r["stage"] == "capture"}

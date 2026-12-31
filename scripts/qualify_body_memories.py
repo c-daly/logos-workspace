@@ -26,7 +26,7 @@ def report(stage: str, **data: Any) -> None:
 class Recorder:
     """Copy Talos measurements to stdout before returning them unchanged."""
 
-    def __init__(self, source: Any):
+    def __init__(self, source: Any) -> None:
         self.source = source
 
     def describe(self) -> dict[str, Any]:
@@ -156,8 +156,16 @@ def verify(out: Path) -> None:
         samples = event["content"]["samples"]
         assert {key: s["value"] for key, s in samples.items()} == raw["observation"]
         for sensor in manifest["sensors"]:
-            assert samples[sensor["name"]]["frame"] == sensor["frame"]
-            assert samples[sensor["name"]]["status"] == "present"
+            key = sensor["name"]
+            sample = samples[key]
+            for field in ("dtype", "shape", "units", "frame", "rate_hz"):
+                assert sample[field] == sensor[field], (name, key, field)
+            for field in ("modality", "representation", "source_shape"):
+                assert sample.get(field) == sensor.get(field), (name, key, field)
+            captured = raw.get("sensor_times", {}).get(key, raw["capture_time"])
+            assert sample["capture_time"] == captured, (name, key, "capture_time")
+            status = raw.get("sensor_status", {}).get(key, "present")
+            assert sample["status"] == status == "present", (name, key, "status")
     assert set(expected) == {SKALA, MIRA}
     assert expected[SKALA]["event_id"] != expected[MIRA]["event_id"]
     assert "range_scan" in expected[SKALA]["content"]["samples"]
@@ -173,17 +181,20 @@ def verify(out: Path) -> None:
     reconnect = unique(live, "reconnect")
     assert reconnect["body_id"] == SKALA
     assert reconnect["session"] != expected[SKALA]["conversation_id"]
-    assert unique(live, "reconnected")["sources"][SKALA]["events"] == [expected[SKALA]]
     assert not any(r["stage"] in ("capture", "admitted") for r in restored)
+    queries = {
+        "all": {SKALA: "supported", MIRA: "supported", EMPTY: "no_match"},
+        "camera": {SKALA: "no_match", MIRA: "supported"},
+        "absent": {SKALA: "no_match", MIRA: "no_match", EMPTY: "no_match"},
+        "partial": {SKALA: "supported", MIRA: "unavailable", EMPTY: "no_match"},
+    }
     for phase in [live, restored]:
         versions = unique(phase, "environment")
         assert versions["core"] == versions["codecs"] == "0.3.1"
-        for stage, statuses in {
-            "all": {SKALA: "supported", MIRA: "supported", EMPTY: "no_match"},
-            "camera": {SKALA: "no_match", MIRA: "supported"},
-            "absent": {SKALA: "no_match", MIRA: "no_match", EMPTY: "no_match"},
-            "partial": {SKALA: "supported", MIRA: "unavailable", EMPTY: "no_match"},
-        }.items():
+        checks = queries.copy()
+        if phase is live:
+            checks["reconnected"] = {SKALA: "supported"}
+        for stage, statuses in checks.items():
             results = unique(phase, stage)["sources"]
             assert {n: r["status"] for n, r in results.items()} == statuses, stage
             for name, status in statuses.items():

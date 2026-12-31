@@ -4,9 +4,11 @@ from collections import Counter
 import json
 import sys
 from time import perf_counter_ns
+from typing import Any
 from unittest.mock import patch
 
 from cliste.codecs.text import SequenceCodebook
+import torch
 from sophia.cognition import experience
 from sophia.cognition.continuing_memory import ContinuingMemory
 from sophia.ingestion.conversation_delivery import ConversationDeliveryCoordinator
@@ -14,13 +16,13 @@ from test_continuing_memory import JournalDouble, coordinator
 from test_conversation_recollection import speech
 
 
-def main():
-    counts = Counter()
+def main() -> None:
+    counts: Counter[str] = Counter()
     encode, decode = SequenceCodebook.encode, SequenceCodebook.decode
     strict = experience.read_utf8
     reading = False
 
-    def read(rows):
+    def read(rows: torch.Tensor) -> str:
         nonlocal reading
         counts["strict_reads"] += 1
         reading = True
@@ -29,11 +31,11 @@ def main():
         finally:
             reading = False
 
-    def encode_row(self, text):
+    def encode_row(self: SequenceCodebook, text: str) -> torch.Tensor:
         counts["verification_rows" if reading else "write_rows"] += 1
         return encode(self, text)
 
-    def decode_row(self, row):
+    def decode_row(self: SequenceCodebook, row: torch.Tensor) -> dict[str, Any]:
         counts["decoded_rows"] += 1
         return decode(self, row)
 
@@ -52,6 +54,7 @@ def main():
                 start = perf_counter_ns()
                 result = intake.process_message(message)
                 wall = (perf_counter_ns() - start) / 1e6
+                assert result.recollection is not None
                 quotes = [item["text"] for item in result.recollection["evidence"]]
                 assert quotes == ([original] if index == 2 else [])
                 print(

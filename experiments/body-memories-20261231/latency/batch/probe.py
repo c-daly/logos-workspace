@@ -17,7 +17,7 @@ from sophia.cognition.tensors import content_digest
 
 
 @lru_cache(maxsize=1)
-def tables():
+def tables() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     codec = _byte_codebook()
     positions = codec.positions(torch.arange(WIDTH // 64)).conj_physical()
     codes = codec.prototypes
@@ -25,7 +25,7 @@ def tables():
 
 
 @torch.no_grad()
-def candidate(material, mode, size):
+def candidate(material: torch.Tensor, mode: str, size: int) -> str:
     codec = _byte_codebook()
     pos, complex_codes, real_codes = tables()
     chunks = []
@@ -42,7 +42,7 @@ def candidate(material, mode, size):
     return "".join(chunks)
 
 
-def main():
+def main() -> None:
     source = Path(__file__).resolve().parents[2] / "run-02" / "live.jsonl"
     with source.open() as stream:
         (record,) = (

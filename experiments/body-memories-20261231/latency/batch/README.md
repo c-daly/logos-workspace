@@ -96,6 +96,10 @@ and nonfinite inputs.
 
 ## Reproduction
 
+The [original probe and manifest](https://github.com/c-daly/logos-workspace/tree/3aff1ba81f314303379ce51be08e53ad1ab4b51a/experiments/body-memories-20261231/latency/batch)
+are preserved with the measured runs. Adding type annotations changed the
+probe's checksum. All recorded inputs, outputs and timings are unchanged.
+
 Use the [original dependencies](../../README.md). Set `BEFORE` and `AFTER`
 to clean Sophia source roots at A and B. Run in the parent `latency`
 directory with Sophia's Python 3.12 development environment.

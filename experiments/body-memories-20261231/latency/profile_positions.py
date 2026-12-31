@@ -1,11 +1,13 @@
 """Time CPU operations inside the released text reader on reconstituted MIRA rows."""
 
-from collections import Counter
+from collections import Counter, defaultdict
+from collections.abc import Callable
 from contextlib import ExitStack
 from functools import wraps
 import json
 import sys
 from time import perf_counter_ns
+from typing import Any
 from unittest.mock import patch
 
 from cliste.codecs.text import SequenceCodebook, read_utf8, utf8_vectors
@@ -14,7 +16,7 @@ from sophia.cognition.experience import Experience, WIDTH
 from sophia.cognition.tensors import content_digest
 
 
-def main():
+def main() -> None:
     with open("/capture.jsonl") as stream:
         (admitted,) = (
             r
@@ -28,12 +30,12 @@ def main():
     assert content_digest(rows) == admitted["receipt"]["material_members_digest"]
     for measured in (False, True, True, False):
         spans = []
-        elapsed = Counter()
-        positions = Counter()
+        elapsed: defaultdict[str, float] = defaultdict(float)
+        positions: Counter[tuple[int, ...]] = Counter()
 
-        def timed(fn, label):
+        def timed(fn: Callable[..., Any], label: str) -> Callable[..., Any]:
             @wraps(fn)
-            def call(*args, **kwargs):
+            def call(*args: Any, **kwargs: Any) -> Any:
                 if label == "positions":
                     positions[tuple(args[1].tolist())] += 1
                 spans.append(label)
