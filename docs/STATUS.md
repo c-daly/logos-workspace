@@ -1,5 +1,14 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Matching a range scan to a side view](../experiments/source-recognition-20261231/README.md)
+
+Sophia recalled all 512 synthetic observations after reopening separate
+body memories with a test journal. An external reader matched 64 of 64
+unseen profiles and rejected 32 of 32 absences per camera orientation.
+Known geometry tied the learned calibration. With only half a scan,
+all 64 present cases remained ambiguous. The [replay](../experiments/source-recognition-20261231/report.html)
+shows how a wrong orientation can produce a convincing false match.
+
 ## 31 December 2026 · [Tracking a change in one starting state](../experiments/contextual-transitions-20261231/README.md)
 
 After eight fresh observations of a local reversal, two training runs
