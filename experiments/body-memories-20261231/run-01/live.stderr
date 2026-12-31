@@ -1,0 +1,36 @@
+Received notification from DBMS server: <GqlStatusObject gql_status='01N42', status_description="One of the property names in your query is not available in the database, make sure you didn't misspell it or that the label is available when you run this statement in your application (the missing property name is: quarantined)", position=<SummaryInputPosition line=1, column=71, offset=70>, raw_classification='UNRECOGNIZED', classification=<NotificationClassification.UNRECOGNIZED: 'UNRECOGNIZED'>, raw_severity='WARNING', severity=<NotificationSeverity.WARNING: 'WARNING'>, diagnostic_record={'OPERATION': '', 'OPERATION_CODE': '0', 'CURRENT_SCHEMA': '/', '_classification': 'UNRECOGNIZED', '_severity': 'WARNING', '_position': {'column': 71, 'offset': 70, 'line': 1}}> for query: 'MATCH (c:SophiaMemoryCheckpoint {life_id:$life}) WHERE NOT coalesce(c.quarantined,false) AND NOT c.generation IN $keep RETURN c.generation AS generation'
+Traceback (most recent call last):
+  File "/qualification/qualify_body_memories.py", line 207, in <module>
+    asyncio.run(exercise(sys.argv[1] == "live"))
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/qualification/qualify_body_memories.py", line 99, in exercise
+    admit(memories, MIRA, bench)
+  File "/qualification/qualify_body_memories.py", line 53, in admit
+    receipt = intake.observe()
+              ^^^^^^^^^^^^^^^^
+  File "/qualification/sophia/sophia/cognition/body_observations.py", line 207, in observe
+    frame = self.body.observe()
+            ^^^^^^^^^^^^^^^^^^^
+  File "/qualification/qualify_body_memories.py", line 33, in observe
+    raw = self.source.observe()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/qualification/talos/talos/embodiment/bounded_session.py", line 179, in observe
+    return self._exchange("observe", {})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/qualification/talos/talos/embodiment/bounded_session.py", line 79, in _exchange
+    result = self._send_exchange(kind, command)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/qualification/talos/talos/embodiment/bounded_session.py", line 100, in _send_exchange
+    response = self._receive()
+               ^^^^^^^^^^^^^^^
+  File "/qualification/talos/talos/embodiment/bounded_session.py", line 62, in _receive
+    raise BodyUnavailable("unavailable", "incomplete body message")
+talos.embodiment.bounded_session.BodyUnavailable: incomplete body message

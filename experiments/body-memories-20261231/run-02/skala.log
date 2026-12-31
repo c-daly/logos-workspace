@@ -1,0 +1,27 @@
+Starting >>> skala_body
+Starting >>> skala_sim
+Finished <<< skala_body [3.89s]
+Finished <<< skala_sim [3.89s]
+
+Summary: 2 packages finished [4.62s]
+[INFO] [launch]: All log files can be found below /home/ros/.ros/log/2026-12-31-17-39-43-055120-61fb74a8e8dc-1
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [76]
+[INFO] [parameter_bridge-2]: process started with pid [77]
+[INFO] [command_guard-3]: process started with pid [78]
+[INFO] [visible_gym-4]: process started with pid [79]
+[parameter_bridge-2] [INFO] [1798738783.503475474] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/skala_lab/clock (gz.msgs.Clock) -> /world/skala_lab/clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.514216640] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/skala/odom (gz.msgs.Odometry) -> /skala/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.526363762] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/skala/cmd_vel (geometry_msgs/msg/Twist) -> /skala/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.533823256] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/skala/camera/image (gz.msgs.Image) -> /skala/camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.545736612] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/skala/camera/camera_info (gz.msgs.CameraInfo) -> /skala/camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.557771612] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/skala/ground_truth/odom (gz.msgs.Odometry) -> /skala/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.559112000] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/skala/scan (gz.msgs.LaserScan) -> /skala/scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.567147328] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/skala/joint_states (gz.msgs.Model) -> /skala/joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.567995852] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/skala/camera_pan_joint/cmd_pos (std_msgs/msg/Float64) -> /skala/camera_pan_joint/cmd_pos (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738783.578561030] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/skala/camera_tilt_joint/cmd_pos (std_msgs/msg/Float64) -> /skala/camera_tilt_joint/cmd_pos (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1798738784.379264149] [ros_gz_bridge]: Passing message from ROS std_msgs/msg/Float64 to Gazebo gz.msgs.Double (showing msg only once per type)
+[parameter_bridge-2] [INFO] [1798738784.379424426] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="skala"]/link[@name="base_link"]/sensor[@name="lidar"]/gz_frame_id:/tmp/bodyws/install/skala_sim/share/skala_sim/models/skala/model.sdf:L119]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="skala"]/link[@name="base_link"]/sensor[@name="imu"]/gz_frame_id:/tmp/bodyws/install/skala_sim/share/skala_sim/models/skala/model.sdf:L141]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="skala"]/link[@name="camera_tilt_link"]/sensor[@name="camera"]/gz_frame_id:/tmp/bodyws/install/skala_sim/share/skala_sim/models/skala/model.sdf:L425]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
