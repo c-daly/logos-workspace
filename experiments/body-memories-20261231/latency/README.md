@@ -1,5 +1,9 @@
 # CPU recall profile, 31 December 2026
 
+The [paired comparison](paired/README.md) repeats the original inline
+camera workload on both revisions after the conversation codec change.
+The initial profiles below used the original reader.
+
 The [original timers](../../../scripts/qualify_body_memories.py) surround
 `BodyMemories.recall` alone. They exclude capture, admission, readback, opening
 or restoring the owners, and JSON reporting. The original 6.837 s and 7.723 s

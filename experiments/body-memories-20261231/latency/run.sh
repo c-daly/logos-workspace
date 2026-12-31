@@ -5,6 +5,8 @@ src=$(realpath "${SOPHIA_SRC:-../../../../sophia/src}")
 deps=$(realpath "${CLISTE_DEPS:?}")
 foundry=$(realpath "${FOUNDRY_SRC:?}")
 out=${1:?provide a new output directory}
+variants=(inline reference)
+if [[ ${2:-} == --paired ]]; then variants=(paired); fi
 mkdir "$out"
 (cd ../run-02 && sha256sum -c SHA256SUMS >/dev/null)
 client=$(awk '$1=="sophia231-qual:cpu" {print $2}' ../run-02/versions.txt)
@@ -17,7 +19,7 @@ cleanup() {
     docker network rm "$name" >/dev/null
 }
 trap cleanup EXIT
-for variant in inline reference; do
+for variant in "${variants[@]}"; do
     docker run -d --name "$name-db" --network "$name" --network-alias memory \
         --tmpfs /data:rw,size=1g,mode=1777 --tmpfs /logs:rw,size=32m,mode=1777 \
         -e "NEO4J_AUTH=neo4j/$password" -e NEO4J_server_memory_heap_initial__size=256m \

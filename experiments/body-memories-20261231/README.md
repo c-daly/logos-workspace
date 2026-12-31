@@ -6,14 +6,15 @@ independent memory owners. It does not exercise action selection or recognition.
 
 ## Results on 31 December 2026
 
-Two attempts used the local branches. The first stopped during intake. The
-second completed the live and fresh-process checks with both original events
-and all their sampled values intact. Only the second completed both phases.
+The first attempt stopped during intake. The second and third completed
+the live and fresh-process checks with both original events and all their
+sampled values intact. The third used the revised experience reader.
 
 | Attempt | Workspace runner | Sophia | Evidence |
 | --- | --- | --- | --- |
 | `run-01` | `5ae9aed` | `68c1833` | [Initial capture](run-01/live.jsonl), [failure](run-01/live.stderr), [versions](run-01/versions.txt) |
 | `run-02` | `81b9495` | `9c37ea5` | [Live](run-02/live.jsonl), [restored](run-02/restored.jsonl), [verification](run-02/verification.json), [versions](run-02/versions.txt) |
+| `run-03` | `3dd9dbe` | `d420826` | [Live](run-03/live.jsonl), [restored](run-03/restored.jsonl), [verification](run-03/verification.json), [versions](run-03/versions.txt) |
 
 The first attempt opened both connections and admitted Skala's scan before
 requesting MIRA's frame. The client reported an incomplete body message.
@@ -21,21 +22,29 @@ MIRA's provider has an eight-second idle deadline. The logs do not prove
 why that connection closed. The second attempt initiated both passive
 captures concurrently, using the same provider deadlines. The intervening
 Sophia change concerned FastAPI shutdown, outside the runner's Python service
-path. No timing or reliability claim follows from one successful attempt.
+path. The third kept the same capture procedure.
 
 The [native interface](../../docs/designs/2026-12-31-body-memories.md)
-returned the following evidence in `run-02`.
+returned the same outcomes in both successful runs. Times below are seconds
+inside `BodyMemories.recall`. Opening memories, restoring state, capture,
+admission, immediate readback and result serialization are outside this clock.
 
-| Native request | Supported sources | Other outcomes | Live seconds | Restored seconds |
-| --- | --- | --- | ---: | ---: |
-| After Skala reconnect | Skala, original event and session | New lease confirmed | 0.916 | n/a |
-| All configured lives | Skala and MIRA | Empty life had no match | 6.837 | 7.723 |
-| Camera | MIRA | Skala had no match | 7.589 | 6.286 |
-| Absent LiDAR | None | Three searches had no match | 0.237 | 0.184 |
-| After MIRA memory closed | Skala | MIRA unavailable, empty life had no match | 0.641 | 0.472 |
+| Native request | Outcome | 02 live | 02 restored | 03 live | 03 restored |
+| --- | --- | ---: | ---: | ---: | ---: |
+| After Skala reconnect | Original event and session under new lease | 0.916 | n/a | 0.262 | n/a |
+| All configured lives | Skala and MIRA, empty life had no match | 6.837 | 7.723 | 1.642 | 1.699 |
+| Camera | MIRA only | 7.589 | 6.286 | 1.759 | 1.648 |
+| Absent LiDAR | Three searches had no match | 0.237 | 0.184 | 0.088 | 0.060 |
+| After MIRA memory closed | Skala, MIRA unavailable, empty life had no match | 0.641 | 0.472 | 0.219 | 0.171 |
 
-The [operator record](run-02/skala-stop.json) reports stopped mode and zero
-commands. The full 32 × 24 sample was encoded as numeric JSON in ordinary
+The [second](run-02/skala-stop.json) and [third](run-03/skala-stop.json)
+operator records show stopped mode and zero commands. RGB, inertial and
+range values matched across runs. Sample times changed. Both runs used
+identical runner files, image IDs, Talos, Skala and dependency sources.
+Even the no-hit controls got faster, so the difference between these
+single runs cannot isolate the codec effect. See the [paired comparison](latency/paired/README.md).
+
+The full 32 × 24 sample was encoded as numeric JSON in ordinary
 experience. The handoff's earlier harness stored a digest in place of the
 sample and used a supplied common cue. Its elapsed times and these single
 measurements have different workloads. Foreground latency and continuous
@@ -109,4 +118,5 @@ python3 -B scripts/qualify_body_memories.py verify experiments/body-memories-202
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 (cd experiments/body-memories-20261231/run-01 && sha256sum -c SHA256SUMS)
 (cd experiments/body-memories-20261231/run-02 && sha256sum -c SHA256SUMS)
+(cd experiments/body-memories-20261231/run-03 && sha256sum -c SHA256SUMS)
 ```

@@ -45,10 +45,12 @@ def timed(stack, obj, method, key):
         start = perf_counter_ns()
         result = original(*args, **kwargs)
         stats[key] += elapsed(start)
-        if key == "read_utf8":
+        if key in ("read_utf8", "_read_retained_text"):
             stats["rows"] += len(args[0])
             stats["width"] = args[0].shape[1]
             stats["bytes"] += len(result.encode("utf-8"))
+        elif key in ("row_decode", "row_encode"):
+            stats[key + "_calls"] += 1
         return result
 
     stack.enter_context(patch.object(obj, method, measure))
@@ -67,6 +69,8 @@ def instrument(stack, branches):
             del worker.stats
 
     stack.enter_context(patch.object(bodies, "_read", read))
+    if hasattr(experience, "_read_retained_text"):
+        timed(stack, experience, "_read_retained_text", "_read_retained_text")
     for obj, method, key in [
         (ContinuingMemory, "recall", "retrieval"),
         (ContinuingMemory, "_renew_lease", "lease"),
@@ -167,7 +171,7 @@ async def main():
                     )
                 )
                 for name, (receipt, event) in zip(inputs, admitted):
-                    if VARIANT == "inline" or name == SKALA:
+                    if VARIANT != "reference" or name == SKALA:
                         (old,) = [
                             r["receipt"]
                             for r in rows
@@ -186,6 +190,14 @@ async def main():
                         cues=receipt.cue_members_digest,
                         size=len(event.split_material()[0].encode()),
                     )
+            if VARIANT == "paired":
+                # Time native queries first. Count row operations separately.
+                await query(memories, expected, "all", profile=False)
+                await query(memories, expected, "camera", "camera_rgb", profile=False)
+                await query(memories, expected, "absent", "lidar", profile=False)
+                await query(memories, expected, "repeat", profile=False)
+                await query(memories, expected, "counted")
+                return
             await query(memories, expected, "all")
             await query(memories, expected, "camera", "camera_rgb")
             await query(memories, expected, "absent", "lidar")
