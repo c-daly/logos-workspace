@@ -1,0 +1,1212 @@
+{
+  "routine": {
+    "recent": {
+      "revised": 0,
+      "maintained": 32,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 0,
+      "completed": [],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 46.3123,
+          "p95": 63.9779
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 46.4147,
+          "p95": 64.0072
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.013,
+          "p95": 0.0222
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 148.6007,
+          "p95": 174.653
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 67.3677,
+          "p95": 75.4957
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 210.508,
+          "p95": 250.1487
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 777.4008,
+          "p95": 953.9363000000001
+        }
+      }
+    },
+    "jump": {
+      "revised": 0,
+      "maintained": 32,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 0,
+      "completed": [],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 43.4533,
+          "p95": 60.1655
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 43.489,
+          "p95": 60.197
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0126,
+          "p95": 0.0383
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 136.9233,
+          "p95": 189.2689
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 63.5123,
+          "p95": 75.4671
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1277533.0,
+          "p95": 1302109
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 200.7001,
+          "p95": 264.736
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 720.1024,
+          "p95": 958.4535
+        }
+      }
+    },
+    "bearing": {
+      "revised": 0,
+      "maintained": 32,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 0,
+      "completed": [],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 48.0277,
+          "p95": 71.9934
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 48.0526,
+          "p95": 72.0199
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0139,
+          "p95": 0.0172
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 157.0299,
+          "p95": 275.5293
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 61.6105,
+          "p95": 100.6321
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1277533.0,
+          "p95": 1302109
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 216.3791,
+          "p95": 376.16139999999996
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 820.6357,
+          "p95": 1188.2634
+        }
+      }
+    },
+    "switch": {
+      "revised": 0,
+      "maintained": 32,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 0,
+      "completed": [],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 45.9365,
+          "p95": 76.5627
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 45.9695,
+          "p95": 76.6028
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0159,
+          "p95": 0.0368
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 135.1132,
+          "p95": 221.5671
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 67.9817,
+          "p95": 80.0814
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 198.3812,
+          "p95": 294.34340000000003
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 764.3921,
+          "p95": 1203.6893
+        }
+      }
+    },
+    "transition": {
+      "revised": 0,
+      "maintained": 32,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 0,
+      "completed": [],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 46.533,
+          "p95": 85.1409
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 46.5599,
+          "p95": 85.1755
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0178,
+          "p95": 0.0458
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 139.5132,
+          "p95": 171.5885
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 60.3966,
+          "p95": 82.1979
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 206.9074,
+          "p95": 244.9617
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 783.7831,
+          "p95": 1063.9888
+        }
+      }
+    },
+    "all": {
+      "revised": 0,
+      "maintained": 96,
+      "abstained": 0,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 0,
+      "completed": [],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 112,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 45.0706,
+          "p95": 67.9973
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 82.8529,
+          "p95": 122.4234
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 36.8276,
+          "p95": 55.015
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 0.0002,
+          "p95": 0.0004
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 148.3039,
+          "p95": 178.8406
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 5838943.0,
+          "p95": 5839433
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 2637789.0,
+          "p95": 2662365
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 148.3043,
+          "p95": 178.8408
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 1092.4408,
+          "p95": 1505.5937999999999
+        }
+      }
+    }
+  },
+  "single": {
+    "recent": {
+      "revised": 4,
+      "maintained": 28,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 14,
+      "completed": [
+        64202,
+        64204
+      ],
+      "routine_in_changed": 28,
+      "resolved": 2,
+      "flipped": 4,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 44.8697,
+          "p95": 64.5454
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 44.8976,
+          "p95": 64.5712
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0132,
+          "p95": 0.0175
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 137.6614,
+          "p95": 178.2752
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 61.3471,
+          "p95": 68.5023
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 195.3929,
+          "p95": 246.77750000000003
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 722.7867,
+          "p95": 981.3501
+        }
+      }
+    },
+    "jump": {
+      "revised": 10,
+      "maintained": 22,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 14,
+      "completed": [
+        64201,
+        64203,
+        64204
+      ],
+      "routine_in_changed": 22,
+      "resolved": 2,
+      "flipped": 6,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 43.7455,
+          "p95": 81.5892
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 43.7687,
+          "p95": 81.6139
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0129,
+          "p95": 0.0194
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 151.9307,
+          "p95": 222.5255
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 65.1573,
+          "p95": 91.1862
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1277533.0,
+          "p95": 1302109
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 217.7906,
+          "p95": 312.905
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 747.9214,
+          "p95": 1203.1118000000001
+        }
+      }
+    },
+    "bearing": {
+      "revised": 16,
+      "maintained": 16,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 14,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 16,
+      "resolved": 1,
+      "flipped": 16,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 48.4136,
+          "p95": 67.091
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 48.444,
+          "p95": 67.1186
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0145,
+          "p95": 0.0479
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 144.104,
+          "p95": 181.8335
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 64.4458,
+          "p95": 73.2515
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1277533.0,
+          "p95": 1302109
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 209.6726,
+          "p95": 253.4491
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 797.4388,
+          "p95": 945.3798999999999
+        }
+      }
+    },
+    "switch": {
+      "revised": 16,
+      "maintained": 16,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 14,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 16,
+      "resolved": 2,
+      "flipped": 16,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 49.2352,
+          "p95": 71.1011
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 49.2638,
+          "p95": 71.1315
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0161,
+          "p95": 0.0215
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 148.331,
+          "p95": 206.6679
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 65.3687,
+          "p95": 81.929
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1285725.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 221.9092,
+          "p95": 288.5969
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 854.4236,
+          "p95": 1036.8659
+        }
+      }
+    },
+    "transition": {
+      "revised": 16,
+      "maintained": 16,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 14,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 16,
+      "resolved": 14,
+      "flipped": 16,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 42.5837,
+          "p95": 74.1129
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 42.6168,
+          "p95": 74.1453
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0178,
+          "p95": 0.0248
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 148.5197,
+          "p95": 173.6294
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 57.5343,
+          "p95": 67.2562
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1277533.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 206.0885,
+          "p95": 233.9566
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 742.6941,
+          "p95": 1049.9779
+        }
+      }
+    },
+    "all": {
+      "revised": 16,
+      "maintained": 80,
+      "abstained": 0,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 14,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 80,
+      "resolved": 14,
+      "flipped": 16,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 112,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 47.8507,
+          "p95": 73.1048
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 86.7606,
+          "p95": 117.8303
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 37.9597,
+          "p95": 54.1235
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 0.0002,
+          "p95": 0.0006
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 148.1025,
+          "p95": 203.4606
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 5838943.0,
+          "p95": 5839433
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 2637789.0,
+          "p95": 2662365
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 148.1027,
+          "p95": 203.4609
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 1162.3626,
+          "p95": 1441.2938
+        }
+      }
+    }
+  },
+  "double": {
+    "recent": {
+      "revised": 12,
+      "maintained": 20,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 26,
+      "completed": [],
+      "routine_in_changed": 20,
+      "resolved": 6,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 44.0491,
+          "p95": 58.1757
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 44.0923,
+          "p95": 58.2064
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0127,
+          "p95": 0.0411
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 131.4555,
+          "p95": 167.6365
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 67.1405,
+          "p95": 81.1312
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 193.1726,
+          "p95": 243.78650000000002
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 717.4741,
+          "p95": 852.2667
+        }
+      }
+    },
+    "jump": {
+      "revised": 8,
+      "maintained": 24,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 26,
+      "completed": [],
+      "routine_in_changed": 24,
+      "resolved": 4,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 44.8037,
+          "p95": 58.2991
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 44.8341,
+          "p95": 58.3301
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0145,
+          "p95": 0.0188
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 137.6379,
+          "p95": 171.7912
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 62.9347,
+          "p95": 83.6075
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1285725.0,
+          "p95": 1302109
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 198.3535,
+          "p95": 247.6372
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 748.8753,
+          "p95": 841.5593
+        }
+      }
+    },
+    "bearing": {
+      "revised": 32,
+      "maintained": 0,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 26,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 32,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 46.6347,
+          "p95": 68.9195
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 46.662,
+          "p95": 68.9538
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0135,
+          "p95": 0.0365
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 155.9647,
+          "p95": 220.2094
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 65.7111,
+          "p95": 107.6088
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 216.937,
+          "p95": 327.8182
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 746.1685,
+          "p95": 1045.7291
+        }
+      }
+    },
+    "switch": {
+      "revised": 32,
+      "maintained": 0,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 26,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 0,
+      "resolved": 0,
+      "flipped": 32,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 46.0955,
+          "p95": 79.413
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 46.1284,
+          "p95": 79.5049
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0164,
+          "p95": 0.0587
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 150.1367,
+          "p95": 190.2852
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 58.3774,
+          "p95": 73.8085
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1285725
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 215.3954,
+          "p95": 244.76850000000002
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 815.7243,
+          "p95": 902.8278000000001
+        }
+      }
+    },
+    "transition": {
+      "revised": 16,
+      "maintained": 16,
+      "abstained": 64,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 26,
+      "completed": [],
+      "routine_in_changed": 16,
+      "resolved": 10,
+      "flipped": 0,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 48,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 45.7717,
+          "p95": 64.74
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 45.8475,
+          "p95": 64.7781
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 0.0178,
+          "p95": 0.0252
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 135.3729,
+          "p95": 171.7089
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 62.4688,
+          "p95": 75.908
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 2502402.0,
+          "p95": 2502612
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 1269341.0,
+          "p95": 1269341
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 200.1329,
+          "p95": 247.6169
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 739.6227,
+          "p95": 985.6274
+        }
+      }
+    },
+    "all": {
+      "revised": 32,
+      "maintained": 64,
+      "abstained": 0,
+      "wrong": 0,
+      "missing_native": 0,
+      "follow_up": 26,
+      "completed": [
+        64200,
+        64201,
+        64202,
+        64203,
+        64204,
+        64205,
+        64206,
+        64207
+      ],
+      "routine_in_changed": 64,
+      "resolved": 26,
+      "flipped": 32,
+      "status": {
+        "ambiguous": 8
+      },
+      "recovered": 112,
+      "measures": {
+        "focus_ms": {
+          "n": 96,
+          "median": 48.9065,
+          "p95": 69.3582
+        },
+        "tick_ms": {
+          "n": 96,
+          "median": 87.8276,
+          "p95": 124.4565
+        },
+        "select_ms": {
+          "n": 96,
+          "median": 37.2507,
+          "p95": 55.6302
+        },
+        "flush_ms": {
+          "n": 8,
+          "median": 0.0002,
+          "p95": 0.0002
+        },
+        "recall_ms": {
+          "n": 8,
+          "median": 143.3868,
+          "p95": 174.8535
+        },
+        "journal_bytes": {
+          "n": 8,
+          "median": 5838943.0,
+          "p95": 5839433
+        },
+        "checkpoint_bytes": {
+          "n": 8,
+          "median": 2637789.0,
+          "p95": 2662365
+        },
+        "delayed_ms": {
+          "n": 8,
+          "median": 143.387,
+          "p95": 174.8537
+        },
+        "total_ms": {
+          "n": 8,
+          "median": 1179.4782,
+          "p95": 1398.0249999999999
+        }
+      }
+    }
+  }
+}

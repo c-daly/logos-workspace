@@ -1,0 +1,19 @@
+{
+  "python": "3.12.14",
+  "torch": "2.8.0+cpu",
+  "threads": 2,
+  "seeds": [
+    461,
+    462
+  ],
+  "steps": 2000,
+  "batch": 128,
+  "weights": {
+    "changing-461.json": "006b2a18db7b1478dd42b287f30cc033eb5dfdb465265a214b6f4eba9cab21cf",
+    "changing-462.json": "169cb43b9d031f62bb729d337bc7803b5da5733c15f8b618fb4136d833ee745a",
+    "cold-461.json": "e6553eab459a4c7abd5221c8dbd7fa30dd4ab096be0a37a77cffb46e66156815",
+    "cold-462.json": "5f58eebc72e60d1ec0e1f6d58ec19f046af24646ee5bd8e4443673f1d25ab397",
+    "stable-461.json": "8663a4c745ddbb565877ca2ec5adfa7c4e5137927cb2fe5fa511f36df5190242",
+    "stable-462.json": "cb89ed4f2e7959877a5f33799499980fb33fb7610a2f101b14c3c6f204218a81"
+  }
+}

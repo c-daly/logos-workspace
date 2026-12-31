@@ -1,0 +1,1 @@
+{"python": "3.12.14", "torch": "2.8.0+cpu", "numpy": "1.26.4", "core": "0.3.1", "codecs": "0.3.1", "threads": 2}

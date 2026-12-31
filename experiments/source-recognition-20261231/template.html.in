@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One object, two views · LOGOS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1100px;padding:2rem 4%;color:#1a303d;background:#f7f6f1;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:3px solid #223e47;padding-top:1.1rem}
+small,label{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;font-weight:650;color:#40636d}
+h1,h2{font:500 clamp(2.5rem,5vw,3.8rem)/1.08 Georgia,serif;letter-spacing:-.025em;margin:.6rem 0}
+h2{font-size:1.58rem;margin:1.35rem 0 .4rem}
+p{margin:.4rem 0;max-width:82ch}
+nav{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.25rem 0}
+label{flex:auto}
+select{font:400 .94rem system-ui;color:inherit;display:block;width:100%;background:white;padding:.5rem .6rem;border-radius:.3rem;border:1px solid #acbaba;margin:.3rem 0}
+main{background:#203b49;color:white;display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;padding:1.1rem 1.4rem;border-radius:.5rem}
+main small{color:#c3e3db}
+#strip{height:132px;display:grid;grid-template-columns:repeat(8,1fr);align-items:end;text-align:center;gap:4px}
+#strip i{display:block;background:#90d3bd;color:#183746;font:600 .85rem system-ui;padding:.25rem 0}
+#strip .masked{color:#b8c7d1;background:#3a5360;height:100%}
+#verdict{font:500 1.8rem Georgia,serif;margin:.4rem 0}
+#truth{color:#dbe7e8;font-size:.9rem}
+#views{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:.8rem 0}
+article{border:1px solid #c9d4d4;border-radius:.4rem;background:white;padding:.85rem;text-align:center}
+article.yes{border-color:#0c7a63;box-shadow:inset 0 0 0 2px #0c7a63;background:#f0fbf5}
+article strong{font-size:.94rem}
+svg{max-width:100%;display:block;width:150px;margin:.4rem auto;background:#edf1f1}
+article p{font-size:.87rem;line-height:1.3}
+aside{border-left:3px solid #127661;padding:.25rem 1rem;margin:1.45rem 0;font-size:.96rem}
+footer{margin-top:1.25rem;border-top:1px solid #9db0b4;padding-top:.8rem;color:#405966;font-size:.85rem}
+@media(max-width:670px){body{padding:1.1rem}label{min-width:42%}main{grid-template-columns:1fr;padding:1rem}#views{grid-template-columns:1fr 1fr}article{padding:.5rem}#strip{gap:2px}#strip i{font-size:.7rem}}
+</style>
+<header><small>LOGOS · Sophia · Synthetic sensor study</small>
+<h1>One object, two views</h1>
+<p>A range sensor looks down on eight columns. A camera sees their outline from the side. All four profiles contain the same heights. Can the range scan identify one camera observation, or is the evidence insufficient?</p></header>
+<nav>
+<label>Camera orientation<select id="mount"><option value="0">A · direct</option><option value="1">B · mirrored</option></select></label>
+<label>Gallery<select id="gallery"></select></label>
+<label>Scan<select id="sample"></select></label>
+<label>Comparison<select id="method">
+<option value="paired">Learned from pairs</option>
+<option value="left">Left half only</option>
+<option value="right">Right half only</option>
+<option value="either">Either orientation</option>
+<option value="swapped">Other camera’s calibration</option>
+<option value="scrambled">Mismatched practice</option>
+<option value="direct">Direct geometry</option>
+<option value="reflected">Mirrored geometry</option>
+</select></label>
+</nav>
+<main><div><small>Range in mm · Taller bars are nearer</small><div id="strip"></div></div>
+<div role="status"><small id="summary"></small><div id="verdict"></div><div id="truth"></div></div></main>
+<h2>Side views from memory</h2>
+<p>Each image shows the recorded binary occupancy. The largest error across visible range samples must be at most 18 mm. Green outlines mark all compatible views.</p>
+<div id="views"></div>
+<aside>Try gallery 7, scan 1. Switch to “Either orientation” to see two plausible views. Then use “Other camera’s calibration” to see how a wrong link can look convincing. Scan 1 in gallery 1 has no match.</aside>
+<footer>One independent Sophia memory per source stored these observations. An experimental reader compared their numeric contents after recall. The reference answer and light measurement were withheld until the reader committed its choice. The two orientations repeat the same 16 galleries.</footer>
+<script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const [mount,gallery,sample,method]=["mount","gallery","sample","method"].map(el);
+for(let i=0;i<16;i++)gallery.add(new Option(i+1,i));
+for(let i=0;i<6;i++)sample.add(new Option(i+1,i));
+gallery.value="6";
+function view(pixels,num){
+ let path="";
+ pixels.forEach((row,y)=>row.forEach((on,x)=>{if(on)path+="M"+x+" "+y+"h1v1h-1z"}));
+ return '<svg viewBox="0 0 16 18" role="img" aria-label="Side view '+num+'"><path fill="#2c515c" d="'+path+'"/></svg>';
+}
+function render(){
+ const d=data[2*Number(gallery.value)+Number(mount.value)],q=d.samples[Number(sample.value)],m=method.value;
+ const {compatible:c,error}=q.scores[m];
+ el("strip").innerHTML=q.readings.map((x,i)=>(i<4&&m==="right"||i>=4&&m==="left")?'<i class="masked">—</i>':'<i style="height:'+((360-x)*.69+12)+'px">'+x+'</i>').join("");
+ const match=c.length===1&&c[0]===q.expected;
+ el("summary").textContent=c.length>1?"Unresolved":match||(!c.length&&q.expected===null)?"Correct":"Incorrect";
+ el("verdict").textContent=c.length===0?"No match":c.length===1?"View "+(c[0]+1):c.length+" compatible views";
+ el("truth").textContent=q.expected===null?"Reference · Object absent":"Reference · View "+(q.expected+1)+(match?" · Linked light reading "+q.light+" lux":" · No grounded light answer");
+ el("views").innerHTML=d.images.map((p,i)=>'<article class="'+(c.includes(i)?"yes":"")+'"><strong>View '+(i+1)+'</strong>'+view(p,i+1)+'<p>Max error '+error[i].toFixed(2)+' mm</p></article>').join("");
+}
+for(const s of [mount,gallery,sample,method])s.onchange=render;
+render();
+</script>
+</html>

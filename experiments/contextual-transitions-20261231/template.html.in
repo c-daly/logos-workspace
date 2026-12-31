@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One reading, two meanings · Sophia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1120px;padding:2.2rem 4%;background:#f8f7f1;color:#182e36;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:3px solid;padding-top:1rem}
+small,label{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:#3b6264}
+h1,h2{font:500 clamp(2.3rem,6vw,3.85rem)/1.15 Georgia,serif;letter-spacing:-.025em;margin:.55rem 0}
+h2{font-size:1.75rem;margin-top:2rem}
+p{margin:.6rem 0;max-width:85ch}
+nav{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.3rem 0}
+label{flex:auto}
+select{display:block;padding:.5rem .7rem;color:#182e36;font-size:.96rem;width:100%;margin-top:.3rem;border:1px solid #a9b7bc;border-radius:.3rem;background:white}
+.flex{display:flex;gap:.85rem;flex-wrap:wrap}
+section{background:white;border-radius:.4rem;border:1px solid #cdd9d3;padding:1.15rem;flex:1 1 260px}
+b.number{font:500 2.4rem Georgia,serif;display:block;margin:.2rem 0}
+#bars{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding-top:1rem}
+.mark{background:#fff;text-align:center;padding:.3rem;border:1px solid #d9e1dd;border-radius:.3rem;cursor:pointer;color:inherit;font:600 .96rem system-ui}
+.mark[aria-pressed=true]{outline:2px solid #075c54;background:#ecf4f0}
+.mark .space{height:110px;display:flex;align-items:flex-end;justify-content:center;gap:8%;margin:.4rem 0;border-bottom:1px solid #b7cac4}
+.now,.ref{width:25%;background:#08766a}
+.ref{background:#7f8b9e}
+#hint{padding:.7rem 0 .5rem;color:#335058}
+.ink{color:#006b5a;font-weight:700}
+.strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:.85rem 0}
+.strip i{font:650 .85rem/2 system-ui;text-align:center;background:#d8ece4;color:#135949}
+.strip .negative{background:#efdeda;color:#933c2d}
+.strip .new{border-top:3px solid #233c51;line-height:calc(2em - 3px)}
+.outcome{font-size:1.12rem;display:block;margin-top:.6rem;font-weight:650}
+.missed{color:#973b26}
+footer{border-top:1px solid #b7c8c3;margin-top:1.3rem;padding-top:1rem;font-size:.86rem}
+@media(max-width:610px){body{padding:1rem}.flex{gap:.5rem}section{padding:.85rem;flex-basis:100%}b.number{font-size:1.8rem;display:inline-block;margin-right:.4rem}.mark{font-size:.8rem;padding:.18rem}label{min-width:42%}.strip{gap:1px}}
+</style>
+<header><small>LOGOS &nbsp; / &nbsp; Sophia research &nbsp; / &nbsp; 31 December 2026</small>
+<h1>One reading, two meanings</h1>
+<p>A signal reverses in one starting state. In the other it keeps its old meaning. Each test asks two separate questions using the same history. The focal source offers the same reading twice, yet the right answers are opposite.</p>
+</header>
+<nav aria-label="Test selection">
+<label>Reader<select id="reader"></select></label>
+<label>New examples<select id="count"></select></label>
+<label>Example layout<select id="layout"></select></label>
+</nav>
+<div id="totals" class="flex" aria-live="polite"></div>
+<h2>Getting both right in the same layout</h2>
+<p>Count out of 512 with increasing evidence of the change. <span class="ink">Green</span> shows the selected reader. Gray shows the older reader given only matching memories, seed 462. Select a column to change the number of examples.</p>
+<div id="bars"></div><div id="hint"></div>
+<h2>Trace one pair</h2>
+<p>Each row of marks shows the focal source's past readings for that starting state, oldest first. A + means agreement with the later observation. A − means disagreement. The dark overline identifies events since the change.</p>
+<div id="trace" class="flex"></div>
+<footer>The display separates histories by starting state for inspection. The new reader received all 48 prior events in order for each source. Each current decision allowed one read. The extra example labels, agreement marks and outcomes are available only for this audit. The first 16 layouts are shown here. Aggregate counts include all 512.</footer>
+<script>
+const data=/*DATA*/null;
+const names={"temporal-811":"Combined · 811","temporal-812":"Combined · 812","filtered-461":"Filtered · 461","filtered-462":"Filtered · 462","raw-461":"Earlier recurrent · 461","raw-462":"Earlier recurrent · 462","unordered":"Earlier unordered","discounted":"Recent agreement rule","last-8":"Last eight per state","no_start-812":"No starting state · 812","backwards-812":"Reversed order · 812"};
+const $=s=>document.getElementById(s);
+const r=$("reader"),n=$("count"),layout=$("layout");
+Object.entries(names).forEach(([key,name])=>r.add(new Option(name,key)));
+Object.keys(data).forEach(k=>n.add(new Option(k,k)));n.value="8";
+for(let j=0;j<16;j++)layout.add(new Option(j+1,j));
+function draw(){
+ const key=r.value,m=Number(n.value),row=data[m],stats=row.scores[key];
+ $("totals").innerHTML=["Changed state","Unchanged state","Both correct"].map((name,i)=>'<section><small>'+name+'</small><b class="number">'+stats[i]+' / 512</b>'+(100*stats[i]/512).toFixed(1)+'% correct</section>').join("");
+ $("bars").innerHTML=Object.entries(data).map(([num,item])=>{
+ const y=item.scores[key][2],z=item.scores["filtered-462"][2];
+ return '<button class="mark" title="'+y+' vs '+z+' correct pairs" aria-pressed="'+(m==num)+'" value="'+num+'">'+y+'<span class="space"><span class="now" style="height:'+100*y/512+'%"></span><span class="ref" style="height:'+100*z/512+'%"></span></span>'+num+'</button>';
+ }).join("");
+ for(const b of document.querySelectorAll(".mark"))b.onclick=()=>{n.value=b.value;draw();document.querySelector(".mark[aria-pressed=true]").focus()};
+ $("hint").textContent="The selected reader used the focal source twice in "+stats[4]+" layouts and got both answers right in "+stats[3]+" of them.";
+ $("trace").innerHTML=row.cases[Number(layout.value)].map((item,i)=>{
+ const [focal,signal,answer]=item.actions[key],right=answer===item.target;
+ const strip=item.past.map((a,j)=>'<i class="'+(a?'':'negative ')+(!i&&j>=24-m?'new':'')+'">'+(a?'+':'−')+'</i>').join("");
+ return '<section><small>'+(i?'Unchanged':'Changed')+' · Start '+item.start+'</small><div class="strip">'+strip+'</div>Read '+signal+' from the '+(focal?'focal':'alternative')+' source<span class="outcome '+(right?'ink':'missed')+'">Predicted '+answer+' · Observed '+item.target+' · '+(right?'Correct':'Missed')+'</span></section>';
+ }).join("");
+}
+for(const x of [r,n,layout])x.onchange=draw;
+draw();
+</script>
+</html>

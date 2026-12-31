@@ -1,5 +1,55 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Matching a range scan to a side view](../experiments/source-recognition-20261231/README.md)
+
+Sophia recalled all 512 synthetic observations after reopening separate
+body memories with a test journal. An external reader matched 64 of 64
+unseen profiles and rejected 32 of 32 absences per camera orientation.
+Known geometry tied the learned calibration. With only half a scan,
+all 64 present cases remained ambiguous. The [replay](../experiments/source-recognition-20261231/report.html)
+shows how a wrong orientation can produce a convincing false match.
+
+## 31 December 2026 · [Tracking a change in one starting state](../experiments/contextual-transitions-20261231/README.md)
+
+After eight fresh observations of a local reversal, two training runs
+answered both the changed and unaffected questions correctly in 459 and
+478 of 512 synthetic layouts. Filtering the previous recurrent reader's
+history by starting state achieved 454 and 467. The combined reader
+adapted sooner. Both filtered runs led after 24 observations.
+The [interactive replay](../experiments/contextual-transitions-20261231/report.html)
+shows the same signal interpreted in two contexts. The reader remains
+experimental.
+
+## 31 December 2026 · [Learning which evidence to use](../experiments/learned-transitions-20261231/README.md)
+
+Four experimental recurrent learners predicted 478 of 512 fresh binary
+outcomes correctly with a source that agreed only about 5% of the time.
+After a reversal and four new examples, training with changes yielded
+461–464 correct forecasts versus 34–43 with stable practice. The raw
+learners struggled when the starting state determined the signal's
+meaning. A separate learner handled that dependency but discarded order.
+The [interactive comparison](../experiments/learned-transitions-20261231/report.html)
+uses recorded predictions. Sophia's memory supplied a separate replay
+check. Production decisions are unchanged.
+
+## 31 December 2026 · [Training attention](../experiments/trained-attention-20261231/README.md)
+
+On fresh synthetic streams, four rounds of practice answered 104 of 224
+later questions. Twelve rounds answered 176, the limit with one read per
+tick. The critic's advice reached that limit after one round in replay,
+as did a simple rule that read on a change of range band. The test supplied
+the previews and scheduler. [Paired scenes](../experiments/trained-attention-20261231/report.html)
+show where the same preview concealed different needs.
+
+## 31 December 2026 · [Selective retention](../experiments/selective-retention-20261231/README.md)
+
+Across 224 synthetic cases Sophia recovered all 1,664 admitted peripheral
+observations. An experimental four-slot filter retained every available
+return to normal following one interruption on eight fresh layouts.
+With two interruptions it lost the first in all eight. The fixture supplied
+the focus, filtering and decision rules. The [per-reading comparison](../experiments/selective-retention-20261231/report.html)
+shows which details each rule discarded.
+
 ## 31 December 2026 · [Independent body memories](designs/2026-12-31-body-memories.md)
 
 The changes for [workspace #16](https://github.com/c-daly/logos-workspace/issues/16)
