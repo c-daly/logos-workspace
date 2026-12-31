@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
+from audit import verify
 from reader import decide
 from score import analyze, grade
 from stream import Buffer, RESERVE, SIZE, SLOT, TICKS, captures
@@ -41,6 +42,15 @@ class RetentionTests(unittest.TestCase):
         self.assertEqual(decide("A", events + [events[2]], [102]), ["unknown"])
         self.assertEqual(decide("A", events[1:], [102]), ["unknown"])
         self.assertEqual(decide("A", events, [104]), ["unknown"])
+
+    def test_against_full_native_control(self) -> None:
+        for folder, count in (("run-01", 80), ("run-02", 144)):
+            with self.subTest(folder=folder):
+                rows = verify(Path(__file__).parent / folder / "cases.jsonl")
+                self.assertEqual(len(rows), count)
+                for row in rows:
+                    self.assertEqual(row["wrong"], 0)
+                    self.assertEqual(row["unknown"], 0 if row["policy"] == "all" else 8)
 
     def test_recorded_matrix(self) -> None:
         cases = Path(__file__).parent / "run-01" / "cases.jsonl"

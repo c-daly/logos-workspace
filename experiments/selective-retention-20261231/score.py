@@ -189,7 +189,7 @@ def analyze(path: Path) -> tuple[list[Row], Row]:
         ) == case
     grades = [grade(row) for row in rows]
     if reserve:
-        by_condition = {}
+        by_condition: Row = {}
         for count, label in [(0, "routine"), (2, "single"), (4, "double")]:
             by_condition[label] = {}
             for policy in RESERVE:

@@ -10,9 +10,9 @@ from typing import Any
 def decide(source: str, evidence: list[dict[str, Any]], ticks: list[int]) -> list[str]:
     """Compare each later reading to the midpoint of the two recovered anchors."""
     seen: dict[int, list[dict[str, Any]]] = {}
-    for item in evidence:
-        if item["body"] == source and item["life"] == "body:" + source:
-            seen.setdefault(item["tick"], []).append(item)
+    for observation in evidence:
+        if observation["body"] == source and observation["life"] == "body:" + source:
+            seen.setdefault(observation["tick"], []).append(observation)
     unique = {t: group[0] for t, group in seen.items() if len(group) == 1}
     refs = {
         unique[t]["bearing"]: unique[t]["distance"] for t in (100, 101) if t in unique

@@ -1,5 +1,14 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Selective retention](../experiments/selective-retention-20261231/README.md)
+
+Across 224 synthetic cases Sophia recovered all 1,664 admitted peripheral
+observations. An experimental four-slot filter retained every available
+return to normal following one interruption on eight fresh layouts.
+With two interruptions it lost the first in all eight. The fixture supplied
+the focus, filtering and decision rules. The [per-reading comparison](../experiments/selective-retention-20261231/report.html)
+shows which details each rule discarded.
+
 ## 31 December 2026 · [Independent body memories](designs/2026-12-31-body-memories.md)
 
 The changes for [workspace #16](https://github.com/c-daly/logos-workspace/issues/16)
