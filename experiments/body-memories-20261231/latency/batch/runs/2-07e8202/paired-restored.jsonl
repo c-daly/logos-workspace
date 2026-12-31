@@ -1,0 +1,6 @@
+{"variant": "paired", "phase": "restored", "stage": "open", "wall": 1279.854443, "threads": 2, "torch": "2.8.0+cu128"}
+{"variant": "paired", "phase": "restored", "stage": "all", "wall": 284.416822, "branches": {}}
+{"variant": "paired", "phase": "restored", "stage": "camera", "wall": 256.482048, "branches": {}}
+{"variant": "paired", "phase": "restored", "stage": "absent", "wall": 60.181635, "branches": {}}
+{"variant": "paired", "phase": "restored", "stage": "repeat", "wall": 227.720262, "branches": {}}
+{"variant": "paired", "phase": "restored", "stage": "counted", "wall": 219.049002, "branches": {"empty-control": {"lease": 30.548054, "search": 1.168699, "retrieval": 31.804313, "branch": 31.878302}, "mira-sim-stationary": {"lease": 25.951894, "search": 11.063355, "parts": 4.06232, "retrieval": 45.384807, "batch_decode": 162.38746000000003, "batch_calls": 22, "batch_rows": 346, "max_batch": 16, "_read_retained_text": 163.352993, "rows": 346, "width": 2048, "bytes": 10725, "decode": 170.650332, "branch": 216.292347}, "Skala": {"lease": 31.041738000000002, "search": 3.404467, "parts": 4.5634440000000005, "retrieval": 41.370213, "batch_decode": 21.274006, "batch_calls": 2, "batch_rows": 32, "max_batch": 16, "_read_retained_text": 21.421733, "rows": 32, "width": 2048, "bytes": 962, "decode": 22.494851, "branch": 63.985998}}}

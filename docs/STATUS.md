@@ -1,5 +1,20 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Independent body memories](designs/2026-12-31-body-memories.md)
+
+The changes for [workspace #16](https://github.com/c-daly/logos-workspace/issues/16)
+preserved a configured body name across Skala connections and admitted passive
+measurements from two stationary Gazebo bodies. In the
+[completed check](../experiments/body-memories-20261231/README.md), one
+Sophia call returned both exact observations live and after a process restart.
+Closing MIRA's memory left Skala's result intact. The first attempt lost
+MIRA's connection during capture. The first successful run took 6.84 seconds
+live and 7.72 seconds after restart for recall alone. With batched CPU
+decoding, a fresh run took 379 ms live and 420 ms after restart.
+[Matched replays](../experiments/body-memories-20261231/latency/batch/README.md)
+isolate the change on one saved scene. Sustained interactive use, cross-body
+recognition and physical behavior remain open.
+
 ## 30 December 2026 · [Skala simulation and Talos](https://github.com/c-daly/logos-workspace/issues/20)
 
 The [direct control check](../experiments/skala-direct-controls-20261230/README.md)

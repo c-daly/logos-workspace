@@ -1,0 +1,10 @@
+Changed password for user 'neo4j'. IMPORTANT: this change will only take effect if performed before the database is started for the first time.
+2026-12-31 17:39:46.001+0000 INFO  Starting...
+2026-12-31 17:39:47.970+0000 INFO  This instance is ServerId{7e7a0742} (7e7a0742-d3cc-44ba-8e1d-46a7ef6e2d65)
+2026-12-31 17:39:50.456+0000 INFO  ======== Neo4j 5.11.0 ========
+2026-12-31 17:39:56.315+0000 INFO  Bolt enabled on 0.0.0.0:7687.
+2026-12-31 17:39:59.613+0000 INFO  Remote interface available at http://localhost:7474/
+2026-12-31 17:39:59.621+0000 INFO  id: 9D869CB9A170A6D9D5C8B907E99CDF55B3E06C74A32016AB2B5894C60B65BC07
+2026-12-31 17:39:59.622+0000 INFO  name: system
+2026-12-31 17:39:59.624+0000 INFO  creationDate: 2026-12-31T17:39:52.227Z
+2026-12-31 17:39:59.626+0000 INFO  Started.

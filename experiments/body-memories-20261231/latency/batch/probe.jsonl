@@ -1,0 +1,11 @@
+{"torch": "2.8.0+cpu", "threads": 2, "device": "cpu", "dtype": "torch.complex64", "shape": [346, 2048]}
+{"mode": "original", "block": 1, "ms": 982.516593, "exact": true}
+{"mode": "complex", "block": 1, "ms": 352.334876, "exact": true}
+{"mode": "complex", "block": 8, "ms": 250.949351, "exact": true}
+{"mode": "real", "block": 8, "ms": 204.902631, "exact": true}
+{"mode": "real", "block": 16, "ms": 162.350335, "exact": true}
+{"mode": "real", "block": 16, "ms": 158.051561, "exact": true}
+{"mode": "real", "block": 8, "ms": 162.802437, "exact": true}
+{"mode": "complex", "block": 8, "ms": 255.11828, "exact": true}
+{"mode": "complex", "block": 1, "ms": 387.296176, "exact": true}
+{"mode": "original", "block": 1, "ms": 1194.301943, "exact": true}
