@@ -126,6 +126,11 @@ async def train_arm(arm: str, examples: list[Row], scramble: list[bool]) -> Row:
                         )
                     if (i + 1) % 4 == 0:
                         log["rounds"].append(values(teacher))
+                        if arm == "trained" and len(examples) > 16 and i in (3, 15):
+                            log["rounds"][-1]["advice"] = {
+                                cue: teacher.judge(state(cue), WANTED, CHOICE).reply
+                                for cue in CONTEXTS
+                            }
     finally:
         await owner.close()
     reopened = ExperienceService(ContinuingMemory(journal, "attention"))
@@ -138,19 +143,26 @@ async def train_arm(arm: str, examples: list[Row], scramble: list[bool]) -> Row:
     return log
 
 
-async def train(folder: Path) -> None:
-    rows = practice_set()
+async def train(folder: Path, reserve: bool) -> None:
+    rows = practice_set(12 if reserve else 4)
     scramble = [abs(r["distance"] - r["before"]) >= 300 for r in rows]
     Random(71888).shuffle(scramble)
     save(folder / "practice.json", rows)
     weights = {}
-    for arm in ("trained", "reversed", "shuffled", "omit_01", "omit_10"):
+    arms = (
+        ("trained", "reversed")
+        if reserve
+        else ("trained", "reversed", "shuffled", "omit_01", "omit_10")
+    )
+    for arm in arms:
         result = await train_arm(arm, rows, scramble)
         save(folder / (arm + ".json"), result)
         weights[arm] = result["restored"]["weights"]
         if arm == "trained":
             for i, r in enumerate(result["rounds"][:-1]):
                 weights["cold" if i == 0 else "round_" + str(i)] = r["weights"]
+                if "advice" in r:
+                    weights["critic_" + str(i)] = r["advice"]
             for width, label in [(2, "lookup"), (1, "current")]:
                 weights[label] = {
                     code: sum(
@@ -164,10 +176,10 @@ async def train(folder: Path) -> None:
     save(folder / "frozen.json", weights)
 
 
-def commit_choices(folder: Path) -> None:
+def commit_choices(folder: Path, reserve: bool) -> None:
     scores = json.loads((folder / "frozen.json").read_text())
     with (folder / "choices.jsonl").open("x") as out:
-        for case in layouts():
+        for case in layouts(reserve):
             candidates = menus(case)
             decisions = [policies(scores, menu, i) for i, menu in enumerate(candidates)]
             print(
@@ -215,7 +227,7 @@ async def execute(feeds: Row, decisions: list[Row], arm: str) -> Row:
     return log
 
 
-async def main(folder: Path) -> None:
+async def main(folder: Path, reserve: bool) -> None:
     folder.mkdir()
     meta = dict(
         python=platform.python_version(),
@@ -226,11 +238,11 @@ async def main(folder: Path) -> None:
     )
     assert meta["core"] == meta["codecs"] == "0.3.1" and meta["threads"] == 2
     save(folder / "versions.json", meta)
-    await train(folder)
-    commit_choices(folder)
+    await train(folder, reserve)
+    commit_choices(folder, reserve)
     committed = (folder / "choices.jsonl").read_text().splitlines()
     with (folder / "observations.jsonl").open("x") as log:
-        for i, (case, line) in enumerate(zip(layouts(), committed, strict=True)):
+        for i, (case, line) in enumerate(zip(layouts(reserve), committed, strict=True)):
             decision = json.loads(line)["decisions"]
             order = ["trained", "both"] if i % 2 else ["both", "trained"]
             record = {arm: await execute(case["feeds"], decision, arm) for arm in order}
@@ -247,4 +259,6 @@ if __name__ == "__main__":
         raise RuntimeError("run with assertions enabled")
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    asyncio.run(main(parser.parse_args().output))
+    parser.add_argument("--reserve", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(main(args.output, args.reserve))

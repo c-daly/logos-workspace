@@ -133,7 +133,9 @@ def verify(folder: Path) -> tuple[list[Row], Row]:
     summary: Row = {w: {} for w in WORLDS}
     previous = {}
     results = []
-    for case, record, plan in zip(layouts(), rows, committed, strict=True):
+    for case, record, plan in zip(
+        layouts(len(train) > 16), rows, committed, strict=True
+    ):
         assert all(record[k] == v for k, v in case.items())
         options = menus(case)
         assert json.loads(json.dumps(options)) == plan["menus"]

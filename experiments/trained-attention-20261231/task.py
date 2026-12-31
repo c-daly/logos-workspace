@@ -16,11 +16,11 @@ def preview(previous: int, current: int) -> str:
     return str(int(previous >= 500)) + str(int(current >= 500))
 
 
-def practice_set() -> list[Row]:
-    """Four rounds of forced exploration. Each pair is an independent example."""
+def practice_set(rounds: int = 4) -> list[Row]:
+    """Balanced forced exploration. Each pair is an independent example."""
     rng = Random(71301)
-    rows = []
-    for round_id in range(4):
+    rows: list[Row] = []
+    for round_id in range(rounds):
         for code in rng.sample(CONTEXTS, 4):
             first, second = [
                 rng.randint(110, 175) if bit == "0" else rng.randint(820, 884)
@@ -47,8 +47,8 @@ def signals(seed: int, channel: int, narrow: bool) -> list[Row]:
     pattern.shuffle(angles)
     high = angles[0]
     swaps = ((0, 4), (2, 4)) if seed % 2 else ((1, 5), (3, 5))
-    previous = {}
-    rows = []
+    previous: dict[int, int] = {}
+    rows: list[Row] = []
     for pair in range(-1, 6):
         pattern.shuffle(angles)
         for i, angle in enumerate(angles):
@@ -67,8 +67,9 @@ def signals(seed: int, channel: int, narrow: bool) -> list[Row]:
     return rows
 
 
-def layouts() -> Iterator[Row]:
-    for seed in range(71400, 71408):
+def layouts(reserve: bool = False) -> Iterator[Row]:
+    start = 72500 if reserve else 71400
+    for seed in range(start, start + 8):
         for exchange, world in product((False, True), WORLDS):
             feeds = [signals(seed, i, world == w) for i, w in enumerate(WORLDS[1:])]
             if exchange:
