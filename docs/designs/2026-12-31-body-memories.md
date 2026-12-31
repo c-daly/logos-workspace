@@ -1,7 +1,7 @@
 # Decision on stable body memory and passive observations
 
 Proposed for [LOGOS workspace #16](https://github.com/c-daly/logos-workspace/issues/16).
-Implementation branches are local. This decision covers the bounded Talos protocol
+This decision covers the bounded Talos protocol
 and Sophia's internal Python interface. No Foundry REST schema changes are needed.
 
 ## Identity and ownership
