@@ -49,6 +49,10 @@ def timed(stack, obj, method, key):
             stats["rows"] += len(args[0])
             stats["width"] = args[0].shape[1]
             stats["bytes"] += len(result.encode("utf-8"))
+        elif key == "batch_decode":
+            stats["batch_calls"] += 1
+            stats["batch_rows"] += len(args[0])
+            stats["max_batch"] = max(stats["max_batch"], len(args[0]))
         elif key in ("row_decode", "row_encode"):
             stats[key + "_calls"] += 1
         return result
@@ -71,6 +75,8 @@ def instrument(stack, branches):
     stack.enter_context(patch.object(bodies, "_read", read))
     if hasattr(experience, "_read_retained_text"):
         timed(stack, experience, "_read_retained_text", "_read_retained_text")
+    if hasattr(experience, "_decode_byte_batch"):
+        timed(stack, experience, "_decode_byte_batch", "batch_decode")
     for obj, method, key in [
         (ContinuingMemory, "recall", "retrieval"),
         (ContinuingMemory, "_renew_lease", "lease"),

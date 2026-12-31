@@ -1,0 +1,3 @@
+MIRA_READ_ONLY_READY
+[INFO] [1798741858.604664884] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mira/camera/image (gz.msgs.Image) -> /mira/camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[INFO] [1798741858.630925084] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mira/imu (gz.msgs.IMU) -> /mira/imu (sensor_msgs/msg/Imu)] (Lazy 0)

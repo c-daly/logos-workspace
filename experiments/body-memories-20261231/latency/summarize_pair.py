@@ -1,13 +1,12 @@
 """Check the four paired replays and report native query medians in milliseconds."""
 
+import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
 from statistics import median
-import sys
 
-BEFORE, AFTER = "c01c10a", "d420826"
-ORDER = [BEFORE, AFTER, AFTER, BEFORE]
+STRICT, SINGLE = "c01c10a", "d420826"
 PHASES = ["live", "restored"]
 STAGES = ["all", "camera", "absent", "repeat"]
 
@@ -16,7 +15,11 @@ def read(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def main(directory: Path) -> None:
+def main(directory: Path, batch_revision: str | None = None) -> None:
+    original, candidate = (
+        (SINGLE, batch_revision) if batch_revision else (STRICT, SINGLE)
+    )
+    order = [original, candidate, candidate, original]
     source = read(Path(__file__).resolve().parents[1] / "run-02" / "live.jsonl")
     receipts = {
         row["event"]["content"]["body_id"]: row["receipt"]
@@ -25,7 +28,7 @@ def main(directory: Path) -> None:
     }
     assert set(receipts) == {"Skala", "mira-sim-stationary"}
     times = defaultdict(list)
-    for number, revision in enumerate(ORDER, 1):
+    for number, revision in enumerate(order, 1):
         run = directory / f"{number}-{revision}"
         for phase in PHASES:
             rows = read(run / f"paired-{phase}.jsonl")
@@ -46,14 +49,23 @@ def main(directory: Path) -> None:
             branches = queries[-1]["branches"]
             for name, count in [("Skala", 32), ("mira-sim-stationary", 346)]:
                 branch = branches[name]
-                assert branch["row_decode_calls"] == branch["rows"] == count
+                assert branch["rows"] == count
+                if revision == batch_revision:
+                    assert branch["batch_rows"] == count
+                    assert branch["batch_calls"] == (count + 15) // 16
+                    assert branch["max_batch"] == 16
+                    assert "row_decode_calls" not in branch
+                else:
+                    assert branch["row_decode_calls"] == count
+                    assert "batch_calls" not in branch
                 assert branch.get("row_encode_calls", 0) == (
-                    count if revision == BEFORE else 0
+                    count if revision == STRICT else 0
                 )
             assert "row_decode_calls" not in branches["empty-control"]
+            assert "batch_calls" not in branches["empty-control"]
     for phase in PHASES:
         for stage in STAGES:
-            before, after = (times[phase, stage, rev] for rev in (BEFORE, AFTER))
+            before, after = (times[phase, stage, rev] for rev in (original, candidate))
             # Match the two adjacent pairs (AB and BA), never pool live with restored.
             changes = [a - b for b, a in zip(before, after, strict=True)]
             print(
@@ -67,4 +79,10 @@ def main(directory: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument(
+        "--batch-revision", help="Batched candidate to compare to d420826"
+    )
+    args = parser.parse_args()
+    main(args.directory, args.batch_revision)
