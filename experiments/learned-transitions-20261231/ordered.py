@@ -75,7 +75,7 @@ def samples(change: bool) -> tuple[Tensor, Tensor, Tensor, Tensor]:
     return sequence[:, :-1], starts[:, -1], report[:, -1], outcomes[:, -1]
 
 
-def train(root: Path, seed: int, change: bool) -> None:
+def train(root: Path, seed: int, change: bool, steps: int = STEPS) -> None:
     torch.manual_seed(seed)
     t = perf_counter()
     name = ("changing" if change else "stable") + f"-{seed}"
@@ -92,7 +92,7 @@ def train(root: Path, seed: int, change: bool) -> None:
     optim = torch.optim.AdamW(model.parameters(), lr=0.003)
     logs = []
     with (root / f"curve-{name}.jsonl").open("x") as f:
-        for step in range(1, STEPS + 1):
+        for step in range(1, steps + 1):
             x, start, reading, after = samples(change)
             memory = model.encode(x, start)
             expected = model.value(memory)
@@ -103,6 +103,14 @@ def train(root: Path, seed: int, change: bool) -> None:
             optim.zero_grad(set_to_none=True)
             (prediction + value).backward()
             optim.step()
+            if step == STEPS and steps > STEPS:
+                earlier = Path(__file__).parent / "run-02" / f"{name}.json"
+                state = json.loads(earlier.read_text())
+                assert all(
+                    torch.equal(v, torch.tensor(state[k]))
+                    for k, v in model.state_dict().items()
+                )
+                print(name, "matched previous checkpoint", flush=True)
             logs.append(
                 torch.stack([prediction.detach(), value.detach(), right.mean()])
             )
@@ -130,19 +138,20 @@ def train(root: Path, seed: int, change: bool) -> None:
     print(name, "seconds", round(perf_counter() - t, 2), flush=True)
 
 
-def main(root: Path) -> None:
+def main(root: Path, extended: bool = False) -> None:
     root.mkdir()
+    steps = 6000 if extended else STEPS
     torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True)
     for seed in SEEDS:
         for change in (False, True):
-            train(root, seed, change)
+            train(root, seed, change, steps)
     manifest = dict(
         python=platform.python_version(),
         torch=torch.__version__,
         threads=torch.get_num_threads(),
         seeds=SEEDS,
-        steps=STEPS,
+        steps=steps,
         batch=BATCH,
         weights={
             p.name: sha256(p.read_bytes()).hexdigest()
@@ -155,4 +164,6 @@ def main(root: Path) -> None:
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("output", type=Path)
-    main(parser.parse_args().output)
+    parser.add_argument("--extended", action="store_true")
+    args = parser.parse_args()
+    main(args.output, args.extended)
