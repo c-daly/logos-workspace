@@ -25,7 +25,7 @@ SUBSET = ("contrary", "switch", "conditional", "diffuse_wrong")
 def memories(events: list[Row]) -> list[list[int]]:
     """Reattach each subsequently observed state to the right two readings."""
     seen: dict[str, Row] = {}
-    used = set()
+    used: set[str] = set()
     result = []
     for i, e in enumerate(sorted(events, key=lambda x: x["seq"]), 1):
         assert e["seq"] == i and e["id"] not in seen

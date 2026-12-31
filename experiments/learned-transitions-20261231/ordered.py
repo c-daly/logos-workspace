@@ -11,7 +11,7 @@ import torch
 from torch import Tensor, nn
 import torch.nn.functional as F
 
-from trial import digest
+from hashlib import sha256
 
 SEEDS = (461, 462)
 BATCH = 128
@@ -25,7 +25,8 @@ class OrderedReader(nn.Module):
         self.value_head = nn.Sequential(nn.Linear(25, 24), nn.SiLU(), nn.Linear(24, 1))
         self.outcome = nn.Sequential(nn.Linear(26, 32), nn.SiLU(), nn.Linear(32, 2))
 
-    def encode(self, x: Tensor, start: Tensor) -> Tensor:
+    def encode(self, x: Tensor, start: Tensor, k: int = 2) -> Tensor:
+        assert k == 2
         _, (last, _) = self.rnn(x.float())
         return torch.cat([last[0], start[:, None].float()], 1)
 
@@ -143,7 +144,10 @@ def main(root: Path) -> None:
         seeds=SEEDS,
         steps=STEPS,
         batch=BATCH,
-        weights={p.name: digest(p) for p in sorted(root.glob("*.json"))},
+        weights={
+            p.name: sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.glob("*.json"))
+        },
     )
     (root / "frozen.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

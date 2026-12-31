@@ -35,7 +35,27 @@ def readers(root: Path) -> dict[str, Policy]:
     policies = {
         name: Policy(name) for name in ("first", "literal", "table", "pooled", "recent")
     }
-    for seed in verify_weights(root):
+    seeds = verify_weights(root)
+    if seeds == [461, 462]:
+        from ordered import OrderedReader
+
+        original = Path(__file__).parent / "run-01"
+        verify_weights(original)
+        policies["model-371"] = Policy(
+            "model", TransitionReader.load(original / "model-371.json")
+        )
+        policies["extremes"] = Policy("extremes")
+        for seed in seeds:
+            for flavor in ("stable", "changing", "cold"):
+                ordered = OrderedReader.load(root / f"{flavor}-{seed}.json")
+                policies[f"{flavor}-{seed}"] = Policy(flavor, ordered)
+                if flavor != "cold":
+                    for variant in ("no_start", "backwards", "scramble"):
+                        policies[f"{variant}-{flavor}-{seed}"] = Policy(
+                            variant, ordered
+                        )
+        return policies
+    for seed in seeds:
         for phase in ("model", "cold"):
             reader = TransitionReader.load(root / f"{phase}-{seed}.json")
             policies[f"{phase}-{seed}"] = Policy(phase, reader)
@@ -113,18 +133,18 @@ def predict(root: Path) -> None:
 def run(root: Path, stage: str) -> None:
     from worlds import publish
 
+    reserve = verify_weights(root) == [461, 462]
     if stage == "select":
-        verify_weights(root)
-        publish(root, "history")
+        publish(root, "history", reserve)
         choose(root)
     elif stage == "predict":
         check(root, "selected")
-        publish(root, "readings")
+        publish(root, "readings", reserve)
         predict(root)
     else:
         check(root, "selected")
         check(root, "predicted")
-        publish(root, "truth")
+        publish(root, "truth", reserve)
 
 
 if __name__ == "__main__":

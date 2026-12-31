@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 from dataclasses import dataclass
+from typing import Protocol
 
 import torch
 from torch import Tensor
-from learner import TransitionReader
+
+
+class Reader(Protocol):
+    def encode(self, x: Tensor, start: Tensor, k: int, /) -> Tensor: ...
+    def value(self, z: Tensor, /) -> Tensor: ...
+    def predict(self, z: Tensor, reading: Tensor, /) -> Tensor: ...
 
 
 def histories(past: Tensor) -> Tensor:
@@ -23,7 +29,7 @@ def histogram(x: Tensor, start: Tensor, k: int, pooled: bool = False) -> Tensor:
 @dataclass
 class Policy:
     kind: str
-    model: TransitionReader | None = None
+    model: Reader | None = None
 
     def transform(self, x: Tensor, start: Tensor) -> tuple[Tensor, Tensor]:
         if self.kind == "blank":
@@ -38,6 +44,8 @@ class Policy:
             start = torch.zeros_like(start)
         if self.kind == "recent":
             x = x[:, -24:]
+        if self.kind == "backwards":
+            x = x.flip(1)
         return x, start
 
     def values(self, x: Tensor, start: Tensor, k: int) -> Tensor:
@@ -46,6 +54,9 @@ class Policy:
             return self.model.value(self.model.encode(x, start, k)).sigmoid()
         if self.kind == "literal":
             return (x[:, :, 1] == x[:, :, 2]).float().mean(-1)
+        if self.kind == "extremes":
+            assert k == 2
+            return ((x[:, :, 1] == x[:, :, 2]).float().mean(-1) - 0.5).abs()
         if self.kind == "first":
             return torch.zeros(len(x))
         n = histogram(x, start, k, self.kind == "pooled")
@@ -66,5 +77,8 @@ class Policy:
             )
         if self.kind in ("literal", "first"):
             return reading
+        if self.kind == "extremes":
+            reverse = (x[:, :, 1] == x[:, :, 2]).float().mean(-1) < 0.5
+            return reading ^ reverse
         n = histogram(x, start, k, self.kind == "pooled")
         return n[torch.arange(len(x)), reading].argmax(-1)

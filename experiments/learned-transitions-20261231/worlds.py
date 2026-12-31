@@ -51,11 +51,26 @@ def generate(size: int, case: int) -> dict[str, list[list[int]]]:
     return records
 
 
-def publish(root: Path, phase: str) -> None:
+EXTRA = (1, 2, 4, 8, 12)
+RESERVE = {2: (*FAMILIES[2], *(f"new_{n}" for n in EXTRA))}
+
+
+def cases_for(size: int, reserve: bool) -> list[dict[str, list[list[int]]]]:
+    cases = [generate(size, c + (2200 if reserve else 0)) for c in range(N)]
+    if reserve:
+        for case in cases:
+            for n in EXTRA:
+                case[f"new_{n}"] = (
+                    case["aligned"][: 48 - n] + case["contrary"][48 - n :]
+                )
+    return cases
+
+
+def publish(root: Path, phase: str, reserve: bool = False) -> None:
     """Publish disjoint fields in stages. The last file alone contains test outcomes."""
     with (root / (phase + ".jsonl")).open("x") as out:
-        for size, kinds in FAMILIES.items():
-            cases = [generate(size, c) for c in range(N)]
+        for size, kinds in (RESERVE if reserve else FAMILIES).items():
+            cases = cases_for(size, reserve)
             for kind in kinds:
                 rows = [c[kind] for c in cases]
                 if phase == "history":
