@@ -59,3 +59,38 @@ bash codec.sh > new-run/codec.jsonl
 bash codec.sh --scores > new-run/scores.jsonl
 sha256sum -c SHA256SUMS
 ```
+
+## Offline conversation comparison
+
+[Four separate processes](turns.jsonl) ran the same three messages with
+the real Sophia delivery coordinator, encoder, Cliste memory and decoder
+and an in-memory journal double. The sequence was before, after, after,
+before. Each process started a fresh life. The second message should recall
+the first sentence exactly. The first and unrelated third should recall
+nothing. Both attempts at each revision produced those answers and identical
+material and cue hashes per turn.
+
+| Sophia revision | Write rows | Rows decoded | Rows re-encoded to verify | Turn times in ms, first run | Second run |
+| --- | ---: | ---: | ---: | --- | --- |
+| Before `c01c10ab9b7c2ae8f294b4deedf93bd7a031c7c8` | 23 | 20 | 20 | 344, 62, 31 | 342, 57, 33 |
+| After `d420826cc4673101999e8a1be0f45e7c4d18934d` | 23 | 5 | 0 | 325, 41, 10 | 474, 57, 18 |
+
+The five remaining rows came from the quoted event. The earlier reader
+verified every read by encoding its result. Zero counts are omitted from
+the JSON. These are repeated fixtures on a shared host during other tests.
+They show which work disappeared. They do not establish an end-to-end
+speedup or measure continuous sensor workloads.
+
+For this comparison only, use Python 3.12 and the Sophia development
+environment with locked Cliste wheels and Foundry as above. Set `BEFORE`
+and `AFTER` to clean source roots for the indicated Sophia revisions.
+
+```bash
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+for label in before after after before; do
+  code=$BEFORE
+  if [ "$label" = after ]; then code=$AFTER; fi
+  PYTHONPATH="$code/src:$code/tests/unit/cognition:$FOUNDRY_SRC:$CLISTE_DEPS" \
+    python -B profile_turns.py "$label"
+done
+```
