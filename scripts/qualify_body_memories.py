@@ -8,16 +8,19 @@ import json
 import os
 from pathlib import Path
 import sys
+from threading import Lock
 from time import monotonic, sleep
 from typing import Any
 
 SKALA = "Skala"
 MIRA = "mira-sim-stationary"
 EMPTY = "empty-control"
+OUTPUT_LOCK = Lock()
 
 
 def report(stage: str, **data: Any) -> None:
-    print(json.dumps({"stage": stage, **data}, allow_nan=False), flush=True)
+    with OUTPUT_LOCK:
+        print(json.dumps({"stage": stage, **data}, allow_nan=False), flush=True)
 
 
 class Recorder:
@@ -95,8 +98,15 @@ async def exercise(live: bool) -> None:
                 with closing(connect("skala", 18821)) as ground, closing(
                     connect("mira", 19444)
                 ) as bench:
-                    admit(memories, SKALA, ground)
-                    admit(memories, MIRA, bench)
+                    # Issue each observation immediately. The other provider's lease
+                    # must not sit idle while Sophia records the first measurement.
+                    async with asyncio.TaskGroup() as captures:
+                        captures.create_task(
+                            asyncio.to_thread(admit, memories, SKALA, ground)
+                        )
+                        captures.create_task(
+                            asyncio.to_thread(admit, memories, MIRA, bench)
+                        )
                 with closing(connect("skala", 18821)) as fresh:
                     with memories.session(SKALA, fresh):
                         report(
