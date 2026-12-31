@@ -23,7 +23,7 @@ from sophia.cognition.experience import Experience
 from sophia.cognition.experience_service import ExperienceService
 from tests.unit.cognition.test_continuing_memory import JournalDouble
 
-from stream import BODIES, TICKS, Buffer, Reading, captures, schedule
+from stream import BODIES, TICKS, Buffer, Reading, Swap, captures, schedule
 
 Row = dict[str, Any]
 
@@ -110,7 +110,7 @@ def answer(source: str, evidence: list[Row]) -> list[str]:
     return json.loads(result.stdout)
 
 
-async def exercise(seed: int, swap: int | None, side: int, policy: str) -> Row:
+async def exercise(seed: int, swap: Swap, side: int, policy: str) -> Row:
     journals: dict[str, JournalDouble] = {}
 
     async def start(
@@ -213,7 +213,7 @@ async def exercise(seed: int, swap: int | None, side: int, policy: str) -> Row:
     return row
 
 
-async def main(output: Path) -> None:
+async def main(output: Path, reserve: bool) -> None:
     output.mkdir()
     metadata = dict(
         python=platform.python_version(),
@@ -227,7 +227,7 @@ async def main(output: Path) -> None:
     assert metadata["threads"] == 2
     (output / "versions.json").write_text(json.dumps(metadata, indent=2) + "\n")
     with (output / "cases.jsonl").open("x") as log:
-        for i, case in enumerate(schedule(), 1):
+        for i, case in enumerate(schedule(reserve), 1):
             begin = perf_counter_ns()
             try:
                 record = await exercise(*case)
@@ -244,4 +244,6 @@ async def main(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    asyncio.run(main(parser.parse_args().output))
+    parser.add_argument("--reserve", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(main(args.output, args.reserve))

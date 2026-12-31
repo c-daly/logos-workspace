@@ -11,7 +11,7 @@ from statistics import median
 from typing import Any
 
 from reader import decide
-from stream import BODIES, POLICIES, SIZE, TICKS, Reading, captures, schedule
+from stream import BODIES, POLICIES, RESERVE, SIZE, TICKS, Reading, captures, schedule
 
 Row = dict[str, Any]
 
@@ -36,7 +36,8 @@ def grade(row: Row) -> Row:
     focus = list(captures(seed, 1 - side, None))
     control = list(captures(seed, side, None))
     # Grade the planned intervention, independently of the reader's midpoint.
-    changed = set() if swap is None else {102 + 2 * swap, 103 + 2 * swap}
+    pairs = [] if swap is None else swap if isinstance(swap, list) else [swap]
+    changed = {102 + 2 * p + offset for p in pairs for offset in (0, 1)}
     assert {r.tick for r, c in zip(inputs, control, strict=True) if r != c} == changed
     assert [r.bearing for r in inputs] == [r.bearing for r in control]
     assert sorted(r.distance for r in inputs) == sorted(r.distance for r in control)
@@ -91,11 +92,10 @@ def grade(row: Row) -> Row:
     # The correct answer should switch while ID-only answers would stay put.
     flipped = 0
     if changed and changed <= seen.keys():
-        a, b = sorted(changed)
         replaced = [
             dict(e, distance=control[e["tick"] - 100].distance) for e in evidence
         ]
-        for t in (a, b):
+        for t in changed:
             assert seen[t]["distance"] != control[t - 100].distance
             assert (
                 next(e for e in replaced if e["tick"] == t)["event"] == seen[t]["event"]
@@ -113,6 +113,7 @@ def grade(row: Row) -> Row:
             None,
         )
         if after:
+            assert after.tick not in changed
             follow[t] = after.tick
     return dict(
         seed=seed,
@@ -178,7 +179,8 @@ def summarize(rows: list[Row], grades: list[Row]) -> Row:
 
 def analyze(path: Path) -> tuple[list[Row], Row]:
     rows = [json.loads(line) for line in path.read_text().splitlines()]
-    for row, case in zip(rows, schedule(), strict=True):
+    reserve = rows[0]["seed"] == 64200
+    for row, case in zip(rows, schedule(reserve), strict=True):
         assert (
             row["seed"],
             row["swap"],
@@ -186,6 +188,22 @@ def analyze(path: Path) -> tuple[list[Row], Row]:
             row["policy"],
         ) == case
     grades = [grade(row) for row in rows]
+    if reserve:
+        by_condition = {}
+        for count, label in [(0, "routine"), (2, "single"), (4, "double")]:
+            by_condition[label] = {}
+            for policy in RESERVE:
+                selection = [
+                    (r, g)
+                    for r, g in zip(rows, grades, strict=True)
+                    if len(g["changed"]) == count and g["policy"] == policy
+                ]
+                assert len(selection) == 8
+                group_rows, group_grades = zip(*selection, strict=True)
+                by_condition[label][policy] = summarize(
+                    list(group_rows), list(group_grades)
+                )
+        return grades, by_condition
     summary = {
         policy: summarize(
             [r for r in rows if r["policy"] == policy],

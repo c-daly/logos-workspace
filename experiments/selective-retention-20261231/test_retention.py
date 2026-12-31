@@ -7,12 +7,12 @@ import unittest
 
 from reader import decide
 from score import analyze, grade
-from stream import Buffer, POLICIES, SIZE, SLOT, TICKS, captures
+from stream import Buffer, RESERVE, SIZE, SLOT, TICKS, captures
 
 
 class RetentionTests(unittest.TestCase):
     def test_streaming_bound_and_order(self) -> None:
-        for policy in POLICIES[:-1]:
+        for policy in RESERVE[:-1]:
             rows = iter(captures(1234, 0, 0))
             anchors = [next(rows), next(rows)]
             buffer = Buffer(policy, {a.bearing: a.distance for a in anchors})
