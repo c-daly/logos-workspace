@@ -1,0 +1,199 @@
+"""Replay run-02 for latency only. All timers are inclusive elapsed milliseconds."""
+
+import asyncio
+from collections import Counter
+from contextlib import ExitStack
+from functools import wraps
+import hashlib
+import json
+import os
+import sys
+from threading import local
+from time import perf_counter_ns
+from unittest.mock import patch
+
+from cliste.codecs.text import SequenceCodebook
+from cliste.core import Memory
+from neo4j import GraphDatabase
+import torch
+from sophia.cognition import body_memories as bodies, experience
+from sophia.cognition.continuing_memory import ContinuingMemory
+
+SKALA, MIRA, EMPTY = "Skala", "mira-sim-stationary", "empty-control"
+VARIANT, PHASE = sys.argv[1:]
+worker = local()
+
+
+def elapsed(start):
+    return (perf_counter_ns() - start) / 1e6
+
+
+def report(stage, **data):
+    print(
+        json.dumps(dict(variant=VARIANT, phase=PHASE, stage=stage, **data)), flush=True
+    )
+
+
+def timed(stack, obj, method, key):
+    original = getattr(obj, method)
+
+    @wraps(original)
+    def measure(*args, **kwargs):
+        stats = getattr(worker, "stats", None)
+        if stats is None:
+            return original(*args, **kwargs)
+        start = perf_counter_ns()
+        result = original(*args, **kwargs)
+        stats[key] += elapsed(start)
+        if key == "read_utf8":
+            stats["rows"] += len(args[0])
+            stats["width"] = args[0].shape[1]
+            stats["bytes"] += len(result.encode("utf-8"))
+        return result
+
+    stack.enter_context(patch.object(obj, method, measure))
+
+
+def instrument(stack, branches):
+    original = bodies._read
+
+    def read(name, *args):
+        worker.stats = branches[name] = Counter()
+        start = perf_counter_ns()
+        try:
+            return original(name, *args)
+        finally:
+            worker.stats["branch"] = elapsed(start)
+            del worker.stats
+
+    stack.enter_context(patch.object(bodies, "_read", read))
+    for obj, method, key in [
+        (ContinuingMemory, "recall", "retrieval"),
+        (ContinuingMemory, "_renew_lease", "lease"),
+        (Memory, "recall", "search"),
+        (Memory, "parts", "parts"),
+        (experience.ExperienceDecoder, "decode", "decode"),
+        (experience, "read_utf8", "read_utf8"),
+        (SequenceCodebook, "decode", "row_decode"),
+        (SequenceCodebook, "encode", "row_encode"),
+    ]:
+        timed(stack, obj, method, key)
+
+
+class Replay:
+    def __init__(self, row):
+        self.row = row
+
+    def describe(self):
+        return self.row["manifest"]
+
+    def observe(self):
+        return self.row["raw"]
+
+
+def admit(memories, name, record, payloads):
+    with memories.session(
+        name, Replay(record), read_payload=payloads.__getitem__
+    ) as session:
+        receipt = session.observe()
+        event = memories.coordinator(name).readback(receipt).experience
+        if name == MIRA and payloads:
+            assert (
+                session.payload(event.content["samples"]["camera_rgb"])
+                == payloads["sample"]
+            )
+        return receipt, event
+
+
+async def query(memories, expected, stage, sensor=None, profile=True):
+    names = [SKALA, MIRA] if sensor == "camera_rgb" else None
+    branches = {}
+    with ExitStack() as stack:
+        if profile:
+            instrument(stack, branches)
+        start = perf_counter_ns()
+        results = await memories.recall(body_ids=names, sensor=sensor)
+        wall = elapsed(start)
+    assert set(results) == set(names or [SKALA, MIRA, EMPTY])
+    for name, result in results.items():
+        hit = name in expected and (sensor is None or sensor in expected[name])
+        assert result.status == ("supported" if hit else "no_match"), result
+        assert len(result.evidence) == int(hit)
+        if hit:
+            samples = result.evidence[0].experience.content["samples"]
+            assert {k: s["value"] for k, s in samples.items()} == expected[name]
+    report(stage, wall=wall, branches=branches)
+
+
+async def main():
+    with open("/capture.jsonl") as stream:
+        rows = list(map(json.loads, stream))
+    records = {r["manifest"]["body_id"]: r for r in rows if r["stage"] == "capture"}
+    expected = {k: r["raw"]["observation"] for k, r in records.items()}
+    payloads = {}
+    if VARIANT == "reference":
+        camera = expected[MIRA]["camera_rgb"]
+        pixels = bytes(c for row in camera for pixel in row for c in pixel)
+        payloads["sample"] = pixels
+        expected[MIRA]["camera_rgb"] = dict(
+            payload_ref="sample",
+            size_bytes=len(pixels),
+            sha256=hashlib.sha256(pixels).hexdigest(),
+        )
+    names = [SKALA, MIRA, EMPTY]
+    if PHASE == "restored":
+        names.reverse()
+    with GraphDatabase.driver(
+        "bolt://memory:7687", auth=("neo4j", os.environ["NEO4J_PASSWORD"])
+    ) as driver:
+        driver.verify_connectivity()
+        start = perf_counter_ns()
+        memories = await bodies.BodyMemories.start(driver, "neo4j", names)
+        try:
+            report(
+                "open",
+                wall=elapsed(start),
+                threads=torch.get_num_threads(),
+                torch=torch.__version__,
+            )
+            if PHASE == "live":
+                inputs = [SKALA, MIRA]
+                admitted = await asyncio.gather(
+                    *(
+                        asyncio.to_thread(
+                            admit, memories, name, records[name], payloads
+                        )
+                        for name in inputs
+                    )
+                )
+                for name, (receipt, event) in zip(inputs, admitted):
+                    if VARIANT == "inline" or name == SKALA:
+                        (old,) = [
+                            r["receipt"]
+                            for r in rows
+                            if r["stage"] == "admitted"
+                            and r["receipt"]["life_id"] == receipt.life_id
+                        ]
+                        assert (
+                            receipt.material_members_digest
+                            == old["material_members_digest"]
+                        )
+                        assert receipt.cue_members_digest == old["cue_members_digest"]
+                    report(
+                        "admitted",
+                        name=name,
+                        material=receipt.material_members_digest,
+                        cues=receipt.cue_members_digest,
+                        size=len(event.split_material()[0].encode()),
+                    )
+            await query(memories, expected, "all")
+            await query(memories, expected, "camera", "camera_rgb")
+            await query(memories, expected, "absent", "lidar")
+            await query(memories, expected, "imu", "linear_acceleration")
+            await query(memories, expected, "repeat")
+            await query(memories, expected, "untimed_stages", profile=False)
+        finally:
+            await memories.close()
+
+
+asyncio.run(main())

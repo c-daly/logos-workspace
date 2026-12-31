@@ -1,0 +1,61 @@
+# CPU recall profile, 31 December 2026
+
+The [original timers](../../../scripts/qualify_body_memories.py) surround
+`BodyMemories.recall` alone. They exclude capture, admission, readback, opening
+or restoring the owners, and JSON reporting. The original 6.837 s and 7.723 s
+measurements have no internal spans. The following are separate replays.
+
+| First all-source query | Wall ms | MIRA retrieval | Lease within retrieval | Search within retrieval | MIRA read_utf8 | Decode within reader | Re-encode within reader |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Inline](timings/inline-live.jsonl) | 10925 | 455 | 384 | 54 | 10428 | 5485 | 4580 |
+| [Inline after restart](timings/inline-restored.jsonl) | 4596 | 143 | 77 | 56 | 4404 | 2726 | 1398 |
+| [Reference](timings/reference-live.jsonl) | 478 | 89 | 75 | 7 | 382 | 250 | 101 |
+| [Reference after restart](timings/reference-restored.jsonl) | 286 | 51 | 38 | 8 | 222 | 152 | 51 |
+
+Recorded elapsed times are inclusive. Owners run concurrently. MIRA set the
+critical path on every inline hit. Its reader accounted for 95.4–97.6% of
+the request across eight timed hits, including acceleration-only requests.
+Absent LiDAR produced no decode. Of 10,725 bytes in the material after metadata
+separation, 9,506 were the JSON value of the 2,304-byte RGB sample. At 31 bytes
+per 2,048-wide complex row, this required 346 rows. Each underwent character
+recovery and a second encoding for the cosine check.
+
+## Protocol and limitations
+
+The profiler replayed the two [run-02](../run-02/live.jsonl) capture records
+on Sophia `c01c10ab9b7c2ae8f294b4deedf93bd7a031c7c8` with identical runtime
+source and the original image IDs, locked wheels, Foundry and CPU thread
+settings. It verified inline material and cue digests against the originals.
+Each variant had a fresh disposable database, concurrent admissions, and a
+second client after clean shutdown. Each client queried all owners, camera,
+absent LiDAR, acceleration, all again and all without instrumentation.
+All returned values and source statuses were checked outside the timer.
+This diagnostic has access to the capture file in both processes. The original
+qualification provides the independent test of persistence.
+
+The reference control changed only the supplied camera value to a descriptor
+validated against the same pixels during admission. This also removes the inline
+measurement cue. Recall returned a descriptor, without fetching pixels, and
+read 40 rows. The two variants ran in fixed order under varying load. Absolute
+differences include load changes and cannot establish a speedup factor.
+
+Two isolated codec runs reconstructed the exact original material rows,
+checked their digest, then required exact text recovery on every pass.
+Each ran without timing wrappers, twice with wrappers and once more without.
+[Position timing](timings/codec.jsonl) and [additional score timing](timings/scores.jsonl)
+show 1,038 calls generating four distinct position ranges, taking 45–46% of
+reader time. Prototype scoring matrix multiplication took 23–25% in the second
+run. These are nested in the row measurements above.
+
+## Reproduction
+
+Use the original [dependencies](../README.md) and the indicated Sophia source.
+Set `SOPHIA_SRC` to that worktree's `src` directory. From this directory run
+
+```bash
+export CLISTE_DEPS FOUNDRY_SRC SOPHIA_SRC
+bash run.sh new-run
+bash codec.sh > new-run/codec.jsonl
+bash codec.sh --scores > new-run/scores.jsonl
+sha256sum -c SHA256SUMS
+```
