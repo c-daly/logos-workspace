@@ -1,5 +1,17 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Learning which evidence to use](../experiments/learned-transitions-20261231/README.md)
+
+Four experimental recurrent learners predicted 478 of 512 fresh binary
+outcomes correctly with a source that agreed only about 5% of the time.
+After a reversal and four new examples, training with changes yielded
+461–464 correct forecasts versus 34–43 with stable practice. The raw
+learners struggled when the starting state determined the signal's
+meaning. A separate learner handled that dependency but discarded order.
+The [interactive comparison](../experiments/learned-transitions-20261231/report.html)
+uses recorded predictions. Sophia's memory supplied a separate replay
+check. Production decisions are unchanged.
+
 ## 31 December 2026 · [Training attention](../experiments/trained-attention-20261231/README.md)
 
 On fresh synthetic streams, four rounds of practice answered 104 of 224

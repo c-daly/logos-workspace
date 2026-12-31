@@ -35,6 +35,9 @@ def memories(events: list[Row]) -> list[list[int]]:
             continue
         assert e["role"] == "transition" and e["source"] == "world"
         assert len(e["links"]) == 2 and not used.intersection(e["links"])
+        assert all(
+            v in seen for v in e["links"]
+        ), "reading missing or later than outcome"
         a, b = [seen[v] for v in e["links"]]
         assert (a["seq"], b["seq"]) == (i - 2, i - 1)
         assert a["episode"] == b["episode"] == e["episode"]

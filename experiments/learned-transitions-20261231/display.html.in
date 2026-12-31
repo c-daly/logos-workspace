@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning when to change a prediction · Sophia</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f9f8f3;color:#18303a;font:16px/1.45 system-ui,sans-serif;margin:0 auto;padding:2rem 4%;max-width:1080px;font-variant-numeric:tabular-nums}
+header{border-top:3px solid #18303a;padding-top:1rem}
+h1{font:500 clamp(2.2rem,5.5vw,3.55rem)/1.07 Georgia,serif;letter-spacing:-.02em;margin:.75rem 0}
+h2{font:500 1.66rem/1.2 Georgia,serif;margin:1.8rem 0 .6rem}
+small,label{font-size:.77rem;letter-spacing:.09em;text-transform:uppercase;font-weight:650;color:#426267}
+p{max-width:84ch;margin:.55rem 0}
+nav{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.6rem 0}
+label{flex:auto}
+select{display:block;margin-top:.4rem;width:100%;background:white;border:1px solid #adbdbb;border-radius:5px;color:#16313a;padding:.45rem .7rem;font:400 .95rem system-ui}
+figure{margin:1rem 0;background:white;border:1px solid #d7dfd9;border-radius:6px;padding:14px}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.85rem;font-weight:660}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:610px;font-size:13px}
+figcaption{font-size:.88rem;color:#385057}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:.55rem .75rem;border-bottom:1px solid #d4dfde;text-align:right;font-size:.92rem}
+td:first-child,th:first-child{text-align:left}
+th{background:#193a42;color:white;font-weight:500}
+td:nth-child(2){background:#deeee7}
+aside{border-left:3px solid #11705c;margin:1.1rem 0;padding:.15rem 1rem}
+footer{margin-top:2rem;border-top:1px solid #c4cdcd;padding-top:1rem;font-size:.87rem;color:#3c5459}
+@media(max-width:640px){body{padding:1rem}label{min-width:45%}figure{padding:8px}}
+</style>
+<header><small>LOGOS · Sophia research &nbsp; / &nbsp; 31 December 2026</small>
+<h1>When a signal changes meaning</h1>
+<p>Two sources offer a reading. The learner sees 48 past transitions for each, chooses one source, then sees its current reading and predicts the next state. The second source agrees with the outcome about 70% of the time.</p></header>
+<nav aria-label="Comparison controls">
+<label>Cases<select id="trial"><option value="03">Fresh · run 03</option><option value="02">Initial · run 02</option></select></label>
+<label>Training seed<select id="seed"><option>461</option><option>462</option></select></label>
+<label>Practice steps<select id="steps"><option value="long">6,000</option><option value="short">2,000</option></select></label>
+<label>Measure<select id="measure"><option value="0">Correct forecasts</option><option value="1">First source chosen</option></select></label>
+</nav>
+<h2>Recovery after a reversal</h2>
+<p>The first source goes from 95% agreement to 5%. The present question and the available readings stay fixed. Only the number of past examples showing the new behavior changes.</p>
+<figure>
+<div class="legend" id="legend"></div>
+<div class="scroll"><svg id="plot" role="img" aria-label="Count out of 512 by number of observations after the reversal" viewBox="0 0 900 307"></svg></div>
+<figcaption>Number of new examples among the last 48. The positions mark tested counts and are equally spaced. Each point summarizes 512 paired cases.</figcaption>
+</figure>
+<aside id="summary" role="status"></aside>
+<h2>One reading, different situations</h2>
+<p id="units"></p>
+<div class="scroll"><table><thead id="labels"></thead><tbody id="rows"></tbody></table></div>
+<p>“First source” identifies the source being studied. Its position was randomized before each choice. The explicit rule chooses the history furthest from 50% agreement and reverses readings below 50%. The table counts observed outcomes for each starting state and reading.</p>
+<footer>Both recurrent learners received raw binary observations. Changing practice occasionally switched the mapping during a history. Stable practice kept it fixed. Prior observations were supplied through forced sampling. These tests do not measure how the learner gathers them on its own.</footer>
+<script>
+const data=/*DATA*/null;
+const el=s=>document.getElementById(s);
+const trial=el("trial"),seed=el("seed"),steps=el("steps"),measure=el("measure");
+const sequence=["stale","new_1","new_2","new_4","new_8","new_12","mixed","contrary"];
+const counts=[0,1,2,4,8,12,24,48];
+const scenes={aligned:"95% agreement",contrary:"5% agreement",switch:"Depends on starting state",random:"Random report",constant:"Constant report",stale:"Just reversed",new_4:"4 fresh examples",new_8:"8 fresh examples",mixed:"24 fresh examples"};
+const colors=["#04755d","#9d4310","#4059ac","#62747c"];
+function draw(){
+ const reserve=trial.value==="03";
+ steps.options[0].disabled=!reserve;
+ if(!reserve)steps.value="short";
+ const short=reserve&&steps.value==="short"?"short-":"";
+ const d=data[trial.value],m=Number(measure.value);
+ const methods=[short+"changing-"+seed.value,short+"stable-"+seed.value,"extremes","moderate","table"];
+ const names=["Changing practice","Stable practice","Explicit rule","Moderate source","Table"];
+ const val=(kind,i)=>d[kind][methods[i]][m];
+ const cols=m?3:4;
+ el("legend").innerHTML=names.slice(0,cols).map((n,i)=>'<span style="color:'+colors[i]+'">'+["● ","■ ","▲ ","— "][i]+n+'</span>').join("");
+ const X=i=>50+i*116,Y=n=>263-n*230/512;
+ let g="";
+ for(const n of [0,128,256,384,512])g+='<path stroke="#d9e3df" d="M47 '+Y(n)+'h831"/><text text-anchor="end" x="39" y="'+(Y(n)+5)+'" fill="#3d545c">'+n+'</text>';
+ counts.forEach((n,i)=>g+='<text fill="#38505a" text-anchor="middle" x="'+X(i)+'" y="289">'+n+'</text>');
+ for(let i=cols-1;i>=0;i--){
+  const points=sequence.map((k,j)=>[X(j),Y(val(k,i))]);
+  g+='<polyline points="'+points.map(p=>p.join(",")).join(" ")+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+(i===0?3.3:2.3)+'" stroke-dasharray="'+["none","8 4","3 4","10 5"][i]+'"/>';
+  if(i===3)continue;
+  points.forEach(([x,y],j)=>{
+   const shape=['<circle r="4.5"/>','<rect x="-4.5" y="-4.5" width="9" height="9"/>','<path d="M0 -6L6 5H-6Z"/>'][i];
+   g+='<g transform="translate('+x+','+y+')" fill="'+colors[i]+'"><title>'+names[i]+' · '+counts[j]+' new · '+val(sequence[j],i)+'/512</title>'+shape+'</g>';
+  });
+ }
+ el("plot").innerHTML=g;
+ el("summary").textContent="With 4 fresh examples, changing practice scored "+val("new_4",0)+"/512 and stable practice scored "+val("new_4",1)+"/512 on "+(m?"choosing the first source.":"predicting the next state.");
+ el("units").textContent=(m?"First source choices":"Correct forecasts")+" out of 512. Each column uses the same underlying cases.";
+ el("labels").innerHTML="<tr><th>Situation</th>"+names.map(n=>"<th>"+n+"</th>").join("")+"</tr>";
+ el("rows").innerHTML=Object.entries(scenes).map(([k,s])=>"<tr><td>"+s+"</td>"+methods.map((_,i)=>"<td>"+val(k,i)+"</td>").join("")+"</tr>").join("");
+}
+for(const node of [trial,steps,seed,measure])node.addEventListener("change",draw);
+draw();
+</script>
+</html>
