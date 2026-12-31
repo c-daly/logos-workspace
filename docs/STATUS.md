@@ -1,5 +1,14 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Training attention](../experiments/trained-attention-20261231/README.md)
+
+On fresh synthetic streams, four rounds of practice answered 104 of 224
+later questions. Twelve rounds answered 176, the limit with one read per
+tick. The critic's advice reached that limit after one round in replay,
+as did a simple rule that read on a change of range band. The test supplied
+the previews and scheduler. [Paired scenes](../experiments/trained-attention-20261231/report.html)
+show where the same preview concealed different needs.
+
 ## 31 December 2026 · [Selective retention](../experiments/selective-retention-20261231/README.md)
 
 Across 224 synthetic cases Sophia recovered all 1,664 admitted peripheral

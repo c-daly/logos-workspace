@@ -8,10 +8,11 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from random import Random
 from statistics import median
 from typing import Any
 
-from task import BODIES, WORLDS, Row, layouts, menus, policies, requests
+from task import BODIES, WORLDS, Row, layouts, menus, policies, practice_set, requests
 
 
 def load(path: Path) -> Any:
@@ -101,21 +102,34 @@ def timing(samples: list[float]) -> Row:
 
 
 def verify(folder: Path) -> tuple[list[Row], Row]:
-    for file, expected in load(folder / "commitments.json").items():
+    hashes = load(folder / "commitments.json")
+    assert set(hashes) == {"choices.jsonl", "frozen.json"}
+    for file, expected in hashes.items():
         assert hashlib.sha256((folder / file).read_bytes()).hexdigest() == expected
     values = load(folder / "frozen.json")
     train = load(folder / "practice.json")
+    assert len(train) in (16, 48)
+    reserve = len(train) == 48
+    assert train == practice_set(12 if reserve else 4)
+    scramble = [abs(r["distance"] - r["before"]) >= 300 for r in train]
+    Random(71888).shuffle(scramble)
     practice_ranges = {r[k] for r in train for k in ("distance", "before")}
-    for arm in ("trained", "shuffled", "reversed", "omit_10", "omit_01"):
+    arms = ["trained", "reversed"]
+    if not reserve:
+        arms.extend(["shuffled", "omit_10", "omit_01"])
+    for arm in arms:
         path = folder / (arm + ".json")
-        if not path.exists():
-            continue
         log = load(path)
+        assert [s["i"] for s in log["steps"]] == [
+            i for i, row in enumerate(train) if arm != "omit_" + row["cue"]
+        ]
         assert log["rounds"][-1]["weights"] == log["restored"]["weights"] == values[arm]
         weights = {k: 0 for k in values[arm]}
         for step in log["steps"]:
             sample = train[step["i"]]
             assert sample["cue"] == step["cue"]
+            assert step["selected"]["body"] == BODIES[0]
+            assert step["reply"] in (1, -10)
             assert all(
                 sample[k] == step["selected"][k]
                 for k in ("distance", "tick", "bearing")
@@ -125,17 +139,17 @@ def verify(folder: Path) -> tuple[list[Row], Row]:
                 assert step["used"] == step["feedback"]
             if arm == "reversed":
                 assert step["used"] != step["feedback"]
+            if arm == "shuffled":
+                assert step["feedback"] == scramble[step["i"]]
             code = step["cue"]
             weights[code] = weights[code] + 1 if step["reply"] == 1 else -10
         assert weights == values[arm]
     rows = lines(folder / "observations.jsonl")
     committed = lines(folder / "choices.jsonl")
     summary: Row = {w: {} for w in WORLDS}
-    previous = {}
+    previous: dict[tuple[int, bool], Row] = {}
     results = []
-    for case, record, plan in zip(
-        layouts(len(train) > 16), rows, committed, strict=True
-    ):
+    for case, record, plan in zip(layouts(reserve), rows, committed, strict=True):
         assert all(record[k] == v for k, v in case.items())
         options = menus(case)
         assert json.loads(json.dumps(options)) == plan["menus"]
@@ -147,7 +161,7 @@ def verify(folder: Path) -> tuple[list[Row], Row]:
         assert choices == [policies(values, m, i) for i, m in enumerate(options)]
         for series in case["feeds"].values():
             assert not practice_ranges.intersection(r["distance"] for r in series)
-            latest = {}
+            latest: dict[int, int] = {}
             for reading in series:
                 a = reading["bearing"]
                 assert reading["before"] == latest.get(a)

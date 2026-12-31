@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which body gets the next read? · LOGOS</title>
+<style>
+*{box-sizing:border-box}
+body{background:#faf9f5;color:#182f39;font:16px/1.45 system-ui,sans-serif;margin:0 auto;padding:3rem 4%;max-width:1100px;font-variant-numeric:tabular-nums}
+h1{font:500 clamp(2rem,5vw,3.8rem)/1.12 Georgia,serif;margin:.6rem 0}
+h2{font:500 1.55rem Georgia,serif;margin:2rem 0 .6rem}
+p{margin:.5rem 0;max-width:80ch}
+small,label{font-size:.78rem;letter-spacing:.08em;font-weight:650;text-transform:uppercase;color:#38646b}
+header{border-top:3px solid #162f39;padding-top:1rem}
+nav{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.6rem 0}
+label{flex:auto}
+select{color:inherit;background:white;padding:.56rem;font-size:.94rem;display:block;width:100%;border:1px solid #a9bcbf;border-radius:.3rem;margin-top:.3rem}
+.bar{display:grid;align-items:center;gap:1rem;grid-template-columns:12rem 1fr 13rem;font-size:.9rem;padding:.35rem 0}
+.track{background:#e5e9e7;height:12px}
+.fill{height:100%;background:#738795}
+.active{font-weight:700;color:#075f56}
+.active .fill{background:#078878}
+#result{font-weight:700;margin:1rem 0 .4rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.9rem}
+td,th{text-align:left;border-bottom:1px solid #d7dfde;padding:.45rem .65rem}
+th{background:#1b3943;color:white;font-weight:500}
+.hit{background:#d9efe6;color:#135143}
+.miss{background:#ffe8d6;color:#843811}
+aside{margin-top:1.5rem;border-left:3px solid #078878;padding:.2rem 1rem;font-size:.93rem}
+footer{margin:2rem 0 0;border-top:1px solid #a9bcbf;padding-top:1rem;font-size:.86rem}
+@media(max-width:680px){body{padding-top:1rem}.bar{grid-template-columns:1fr auto;gap:.3rem;font-size:.8rem}.track{grid-row:2;grid-column:1/-1}.bar span:last-child{text-align:right}label{min-width:45%}}
+</style>
+<header>
+<small>LOGOS &nbsp; / &nbsp; Sophia · Synthetic range study &nbsp; / &nbsp; Run 02</small>
+<h1>Which body gets the next read?</h1>
+<p>Two bodies each offer a coarse preview. One can send an exact reading. Later, an audit asks for every range that changed by at least 300 mm at the same bearing.</p>
+</header>
+<nav aria-label="Replay controls">
+<label>Scene<select id="world"><option value="ordinary">Ordinary ranges</option><option value="narrow_a">A near the boundary</option><option value="narrow_b">B near the boundary</option></select></label>
+<label>Selection<select id="policy"></select></label>
+<label>Layout seed<select id="seed"></select></label>
+<label>Stream A<select id="swap"><option value="0">Skala</option><option value="1">MIRA</option></select></label>
+</nav>
+<h2>Answers across all 16 histories in this scene</h2>
+<div id="bars"></div>
+<p id="scope"></p>
+<h2>Follow one history</h2>
+<p>Each preview shows the previous and current side of 500 mm. Only the audit sees the exact ranges in the two request columns. A dash means no request.</p>
+<div id="result" role="status"></div>
+<div class="scroll">
+<table>
+<thead><tr><th>Tick</th><th>Skala</th><th>MIRA</th><th>Read</th><th>Skala ask</th><th>MIRA ask</th><th>Answered</th></tr></thead>
+<tbody id="ticks"></tbody>
+</table>
+</div>
+<aside>Try switching the scene while keeping the layout and selection fixed. Both previews stay the same. At ticks where both bodies originally qualified, the two boundary scenes require opposite choices.</aside>
+<footer>Training used Skala examples only. The apparatus supplied the preview and a positive-score cutoff. The 12-round actor and unrestricted control used separate Sophia memories. Other selections replay subsets of the unrestricted evidence. Layouts share two timing patterns. Body exchanges and scene variants are paired.</footer>
+<script>
+const data=/*DATA*/null;
+const byId=id=>document.getElementById(id);
+const names=['Actor · 4 rounds','Actor · 12 rounds','Critic · 1 round','Band change rule','Always Skala','Reversed feedback','Both · unrestricted'];
+const bodies=['Skala','MIRA'];
+const [world,policy,seed,swap]=['world','policy','seed','swap'].map(byId);
+names.forEach((s,i)=>policy.add(new Option(s,i)));
+policy.value='1';
+for(const s of new Set(data.cases.map(c=>c.seed)))seed.add(new Option(s,s));
+const band=code=>[...code].map(b=>b==='1'?'Far':'Near').join(' → ');
+function render(){
+ const w=world.value,p=Number(policy.value),s=Number(seed.value),x=swap.value==='1';
+ const history=data.cases.find(c=>c.seed===s && c.world===w && c.swap===x);
+ byId('bars').innerHTML=data.arms.map((arm,i)=>{
+  const [n,total,cost]=data.totals[w][arm];
+  return '<div class="bar '+(i===p?'active':'')+'"><span>'+names[i]+'</span><div class="track"><div class="fill" style="width:'+100*n/total+'%"></div></div><span>'+n+' / '+total+' · '+cost+' reads</span></div>';
+ }).join('');
+ byId('scope').textContent=w==='ordinary'?'Both sources qualify on 48 ticks. One read per tick can answer at most 176 questions.':'Only one stream can generate requests here. A selector with access to the exact changes could answer all 112.';
+ let n=0,a=0,r=0;
+ byId('ticks').innerHTML=history.ticks.map((t,i)=>{
+  const choices=t.choices[p],got=t.answers[p],needed=t.asked.filter(d=>d!==null).length;
+  n+=got;a+=needed;r+=choices.length;
+  const state=needed>got?'miss':got?'hit':'';
+  return '<tr><td>'+(102+i)+'</td>'+t.preview.map(c=>'<td>'+band(c)+'</td>').join('')+
+   '<td>'+(choices.map(k=>bodies[k]).join(' + ')||'Skip')+'</td>'+
+   t.asked.map((d,k)=>'<td class="'+(d===null?'':choices.includes(k)?'hit':'miss')+'">'+(d===null?'—':d+' mm')+'</td>').join('')+
+   '<td class="'+state+'">'+(needed?got+' / '+needed:choices.length?'Unused read':'Clear')+'</td></tr>';
+ }).join('');
+ byId('result').textContent=names[p]+' · '+n+' of '+a+' answered · '+r+' reads';
+}
+for(const control of [world,policy,seed,swap])control.addEventListener('change',render);
+render();
+</script>
+</html>
