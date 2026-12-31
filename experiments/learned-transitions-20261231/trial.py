@@ -45,6 +45,13 @@ def readers(root: Path) -> dict[str, Policy]:
             "model", TransitionReader.load(original / "model-371.json")
         )
         policies["extremes"] = Policy("extremes")
+        if json.loads((root / "frozen.json").read_text())["steps"] == 6000:
+            short = Path(__file__).parent / "run-02"
+            verify_weights(short)
+            for seed in seeds:
+                for family in ("stable", "changing"):
+                    previous = OrderedReader.load(short / f"{family}-{seed}.json")
+                    policies[f"short-{family}-{seed}"] = Policy(family, previous)
         for seed in seeds:
             for flavor in ("stable", "changing", "cold"):
                 ordered = OrderedReader.load(root / f"{flavor}-{seed}.json")
@@ -134,17 +141,18 @@ def run(root: Path, stage: str) -> None:
     from worlds import publish
 
     reserve = verify_weights(root) == [461, 462]
+    extended = json.loads((root / "frozen.json").read_text())["steps"] == 6000
     if stage == "select":
-        publish(root, "history", reserve)
+        publish(root, "history", reserve, extended)
         choose(root)
     elif stage == "predict":
         check(root, "selected")
-        publish(root, "readings", reserve)
+        publish(root, "readings", reserve, extended)
         predict(root)
     else:
         check(root, "selected")
         check(root, "predicted")
-        publish(root, "truth", reserve)
+        publish(root, "truth", reserve, extended)
 
 
 if __name__ == "__main__":

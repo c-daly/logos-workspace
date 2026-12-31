@@ -55,8 +55,11 @@ EXTRA = (1, 2, 4, 8, 12)
 RESERVE = {2: (*FAMILIES[2], *(f"new_{n}" for n in EXTRA))}
 
 
-def cases_for(size: int, reserve: bool) -> list[dict[str, list[list[int]]]]:
-    cases = [generate(size, c + (2200 if reserve else 0)) for c in range(N)]
+def cases_for(
+    size: int, reserve: bool, extended: bool = False
+) -> list[dict[str, list[list[int]]]]:
+    offset = 5000 if extended else 2200 if reserve else 0
+    cases = [generate(size, c + offset) for c in range(N)]
     if reserve:
         for case in cases:
             for n in EXTRA:
@@ -66,11 +69,13 @@ def cases_for(size: int, reserve: bool) -> list[dict[str, list[list[int]]]]:
     return cases
 
 
-def publish(root: Path, phase: str, reserve: bool = False) -> None:
+def publish(
+    root: Path, phase: str, reserve: bool = False, extended: bool = False
+) -> None:
     """Publish disjoint fields in stages. The last file alone contains test outcomes."""
     with (root / (phase + ".jsonl")).open("x") as out:
         for size, kinds in (RESERVE if reserve else FAMILIES).items():
-            cases = cases_for(size, reserve)
+            cases = cases_for(size, reserve, extended)
             for kind in kinds:
                 rows = [c[kind] for c in cases]
                 if phase == "history":

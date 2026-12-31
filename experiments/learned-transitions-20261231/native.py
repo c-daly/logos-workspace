@@ -127,7 +127,7 @@ def decide(
     start = torch.tensor([current])
     choices = {}
     for name, model in models.items():
-        if not name.startswith("model-"):
+        if not name.startswith(("model-", "stable-", "changing-")):
             continue
         pick, _ = model.choose(pair, start, k)
         j = int(pick.item())
@@ -145,7 +145,12 @@ async def main(root: Path, output: Path) -> None:
         for key in ("history", "readings", "choices", "predictions")
     }
     with output.open("x") as out:
-        for kind in SUBSET:
+        subset = (
+            SUBSET
+            if "conditional" in data["history"]
+            else ("contrary", "switch", "new_4", "mixed")
+        )
+        for kind in subset:
             case = data["history"][kind]
             retained = await through_memory(case["past"][0])
             ordered = memories(retained)
