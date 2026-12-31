@@ -1,0 +1,17 @@
+{
+  "python": "3.12.14",
+  "torch": "2.8.0+cpu",
+  "threads": 2,
+  "seeds": [
+    811,
+    812
+  ],
+  "steps": 2400,
+  "batch": 64,
+  "weights": {
+    "cold-811.json": "01766dca67efa5ece5ed1758d1c0143c6c3425ef2443ab444ddbba1f42bd5744",
+    "cold-812.json": "b8bb28706743f81a521706e1277291ed48f3fe39934ca23140e8f1da93fad90d",
+    "temporal-811.json": "8d1ea1d885e8c13e7a01a3905407c8ff39466e83806c4c511143e4ccad9f3ae0",
+    "temporal-812.json": "dc58427ba73bd21b08d9f5d3ec507871f89ee4b073dca6c4598fc66ef34570d8"
+  }
+}

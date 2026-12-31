@@ -1,5 +1,16 @@
 # LOGOS Project Status
 
+## 31 December 2026 · [Tracking a change in one starting state](../experiments/contextual-transitions-20261231/README.md)
+
+After eight fresh observations of a local reversal, two training runs
+answered both the changed and unaffected questions correctly in 459 and
+478 of 512 synthetic layouts. Filtering the previous recurrent reader's
+history by starting state achieved 454 and 467. The combined reader
+adapted sooner. Both filtered runs led after 24 observations.
+The [interactive replay](../experiments/contextual-transitions-20261231/report.html)
+shows the same signal interpreted in two contexts. The reader remains
+experimental.
+
 ## 31 December 2026 · [Learning which evidence to use](../experiments/learned-transitions-20261231/README.md)
 
 Four experimental recurrent learners predicted 478 of 512 fresh binary
